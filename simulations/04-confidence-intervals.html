@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidence Interval Capture Rate · STAT C1000 Simulation</title>
+<style>
+:root{--navy:#1F4E79;--teal:#00695C;--amber:#9A5B00;--crimson:#B71C1C;--slate:#263238;--line:#5B6B73;--bg:#F4F7FA;--card:#fff;--soft:#E8EEF4}
+*{box-sizing:border-box}
+html{font-size:100%}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--slate);background:var(--bg);line-height:1.5}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:.6rem 1rem;z-index:20;font-weight:700}
+.skip:focus{left:.5rem;top:.5rem}
+header.site{background:var(--navy);color:#fff;padding:1rem 1.25rem 1.1rem}
+header.site a{color:#fff}
+header.site h1{margin:.15rem 0 .3rem;font-size:1.7rem;line-height:1.25}
+header.site p{margin:.2rem 0}
+.eyebrow{font-weight:700;letter-spacing:.02em}
+main{max-width:1150px;margin:0 auto;padding:.5rem 1rem 1rem}
+section.card{background:var(--card);border:1px solid #B8C4CC;border-radius:10px;padding:.9rem 1.1rem 1.1rem;margin:1rem 0}
+h2{color:var(--navy);margin:.2rem 0 .6rem;font-size:1.3rem}
+h3{color:var(--teal);margin:.8rem 0 .4rem;font-size:1.08rem}
+p{margin:.4rem 0}
+button,select,input[type=number],input[type=range]{font:inherit}
+button{min-height:44px;padding:.4rem .9rem;border-radius:8px;border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#fff;color:var(--navy)}
+button.warn{background:#fff;color:var(--crimson);border-color:var(--crimson)}
+button:hover{filter:brightness(1.1)}
+button:disabled{background:#E0E4E8;border-color:#5B6B73;color:#3E4C54;cursor:not-allowed;filter:none}
+select,input[type=number]{min-height:44px;padding:.3rem .5rem;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--slate)}
+input[type=range]{min-height:44px;accent-color:var(--navy);width:min(100%,320px)}
+input[type=radio],input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--navy);vertical-align:middle}
+:focus-visible{outline:3px solid #9A5B00;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+header.site :focus-visible{outline-color:#FFD180;box-shadow:0 0 0 3px #1F4E79}
+.controls{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:.2rem}
+.field label,legend{font-weight:700}
+fieldset{border:2px solid #B8C4CC;border-radius:8px;padding:.3rem .8rem .5rem;margin:0}
+fieldset label{margin-right:.8rem;display:inline-block;padding:.25rem 0}
+.btnrow{display:flex;flex-wrap:wrap;gap:.5rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin:.5rem 0}
+.stat{border:2px solid #B8C4CC;border-radius:8px;padding:.5rem .7rem;background:#F8FBFD}
+.stat .k{display:block;font-size:.92rem}
+.stat .v{display:block;font-size:1.35rem;font-weight:800;color:var(--navy)}
+.stat.emph{border-color:var(--teal);border-width:3px}
+.stat.emph .v{color:var(--teal)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.note{border-left:6px solid var(--amber);background:#FFF8EE;padding:.5rem .8rem;margin:.6rem 0}
+.live{border-left:6px solid var(--teal);background:#F1FAF8;padding:.5rem .8rem;margin:.6rem 0;min-height:2.4rem}
+.live::before{content:"Status: ";font-weight:700}
+.tablewrap{overflow-x:auto;margin:.5rem 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:700;color:var(--navy);margin-bottom:.35rem}
+th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;vertical-align:top}
+thead th{background:var(--navy);color:#fff}
+tbody th{background:var(--soft);color:var(--slate)}
+tbody tr:nth-child(even) td{background:#F6F8FA}
+.chart{width:100%;height:auto;display:block;background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;list-style:none;padding:0;margin:.4rem 0;font-size:.95rem}
+.legend li{display:flex;align-items:center;gap:.4rem}
+.sw{display:inline-block;width:34px;height:0;border-top:4px solid var(--navy);vertical-align:middle}
+footer.site{text-align:center;padding:1rem;border-top:2px solid var(--navy);margin-top:1rem;background:#fff}
+details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px;padding:.3rem 0}
+.hit{color:var(--teal);font-weight:700}
+.miss{color:var(--crimson);font-weight:700}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{button,select{border-color:#000}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site">
+  <p class="eyebrow">STAT C1000 · Introduction to Statistics · Module 12 (Confidence Intervals)</p>
+  <h1>Confidence Interval Capture Rate</h1>
+  <p>Draw many random samples, build a confidence interval from each one, and see what proportion of the intervals capture the true population parameter.</p>
+  <nav aria-label="Simulation navigation"><a href="index.html">← All STAT C1000 simulations</a></nav>
+</header>
+<main id="main">
+  <section class="card" aria-labelledby="how-h">
+    <h2 id="how-h">How to use this simulation</h2>
+    <ol>
+      <li>Choose the parameter: a population proportion p or a population mean μ.</li>
+      <li>Choose the confidence level and the sample size n.</li>
+      <li>Press <strong>Draw 1 CI</strong> to watch one interval appear, or <strong>Draw 25 CIs</strong> / <strong>Draw 100 CIs</strong>.</li>
+      <li>Each horizontal bar is one confidence interval. <strong>Hits</strong> cross the vertical line at the true parameter (teal solid bar with ✓). <strong>Misses</strong> lie entirely to one side of it (crimson dashed bar with ✕).</li>
+      <li>Watch the running capture percentage. In the long run it gets close to the confidence level. That is what “95% confident” means: the <em>method</em> captures the parameter in about 95% of all random samples.</li>
+    </ol>
+    <p class="note"><strong>Methods used:</strong> For a proportion, the interval is p̂ ± z*√[p̂(1 − p̂)/n]. For a mean, σ is treated as unknown, so the interval is x̄ ± t*·s/√n with n − 1 degrees of freedom, and samples come from a normal population with μ = 100 and σ = 15.</p>
+  </section>
+
+  <section class="card" aria-labelledby="ctl-h">
+    <h2 id="ctl-h">Controls</h2>
+    <div class="controls">
+      <fieldset>
+        <legend>Parameter</legend>
+        <label><input type="radio" name="param" value="p" checked> Proportion p (true p = 0.50)</label>
+        <label><input type="radio" name="param" value="mu"> Mean μ (true μ = 100, σ = 15)</label>
+      </fieldset>
+      <div class="field">
+        <label for="conf">Confidence level</label>
+        <select id="conf"><option value="0.80">80%</option><option value="0.90">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select>
+      </div>
+      <div class="field">
+        <label for="nsel">Sample size n</label>
+        <select id="nsel"><option value="20">n = 20</option><option value="50" selected>n = 50</option><option value="100">n = 100</option><option value="250">n = 250</option></select>
+      </div>
+    </div>
+    <div class="controls" style="margin-top:.7rem">
+      <div class="btnrow" role="group" aria-label="Draw confidence intervals">
+        <button type="button" id="draw1">Draw 1 CI</button>
+        <button type="button" id="draw25">Draw 25 CIs</button>
+        <button type="button" id="draw100">Draw 100 CIs</button>
+      </div>
+      <div class="field">
+        <label for="speed">Speed</label>
+        <select id="speed"><option value="slow">Slow</option><option value="medium" selected>Medium</option><option value="fast">Fast</option><option value="instant">Instant</option></select>
+      </div>
+      <div class="btnrow" role="group" aria-label="Animation controls">
+        <button type="button" class="secondary" id="pauseBtn" aria-pressed="false">Pause</button>
+        <button type="button" class="secondary" id="stepBtn">Step</button>
+        <button type="button" class="warn" id="resetBtn">Reset</button>
+      </div>
+    </div>
+    <p id="live" class="live" aria-live="polite">No intervals drawn yet. Press Draw 1 CI.</p>
+  </section>
+
+  <section class="card" aria-labelledby="res-h">
+    <h2 id="res-h">Results</h2>
+    <div class="stats">
+      <div class="stat"><span class="k">Intervals drawn</span><span class="v" id="sK">0</span></div>
+      <div class="stat"><span class="k">Hits (✓ captured)</span><span class="v" id="sHit">0</span></div>
+      <div class="stat"><span class="k">Misses (✕)</span><span class="v" id="sMiss">0</span></div>
+      <div class="stat emph"><span class="k">Capture percentage</span><span class="v" id="sPct">—</span></div>
+      <div class="stat"><span class="k">Confidence level</span><span class="v" id="sConf">95%</span></div>
+      <div class="stat"><span class="k" id="kCrit">Critical value z*</span><span class="v" id="sCrit">1.960</span></div>
+    </div>
+    <h3 id="chart-h">Confidence intervals from repeated random samples</h3>
+    <svg id="chart" class="chart" viewBox="0 0 820 420" role="img" aria-labelledby="chart-title chart-desc">
+      <title id="chart-title">Horizontal confidence intervals and the true parameter line</title>
+      <desc id="chart-desc">No intervals drawn yet.</desc>
+    </svg>
+    <ul class="legend" aria-hidden="true">
+      <li><svg width="50" height="14"><line x1="0" y1="7" x2="40" y2="7" stroke="#00695C" stroke-width="4"/><text x="42" y="12" font-size="12" fill="#00695C" font-weight="bold">✓</text></svg> Hit: teal solid bar with ✓</li>
+      <li><svg width="50" height="14"><line x1="0" y1="7" x2="40" y2="7" stroke="#B71C1C" stroke-width="4" stroke-dasharray="6 4"/><text x="42" y="12" font-size="12" fill="#B71C1C" font-weight="bold">✕</text></svg> Miss: crimson dashed bar with ✕</li>
+      <li><svg width="16" height="16"><line x1="8" y1="0" x2="8" y2="16" stroke="#263238" stroke-width="3"/></svg> True parameter (vertical dark line)</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="tbl-h">
+    <h2 id="tbl-h">Data summary table</h2>
+    <div class="tablewrap">
+      <table>
+        <caption id="ciCap">Confidence intervals, most recent first (up to the last 100 shown in the chart)</caption>
+        <thead><tr><th scope="col">Interval #</th><th scope="col" id="estHead">Sample proportion p̂</th><th scope="col">Lower limit</th><th scope="col">Upper limit</th><th scope="col" id="parHead">True p</th><th scope="col">Result</th></tr></thead>
+        <tbody id="ciBody"><tr><td colspan="6">No intervals drawn yet.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<footer class="site"><p>© 2027 Christopher A. Frederick. Licensed under CC BY 4.0. Built for STAT C1000.</p></footer>
+
+<script>
+"use strict";
+
+const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SVGNS = "http://www.w3.org/2000/svg";
+const COL = {navy:"#1F4E79",teal:"#00695C",amber:"#9A5B00",crimson:"#B71C1C",slate:"#263238",grid:"#C5D0D6",line:"#5B6B73"};
+const $ = (id) => document.getElementById(id);
+function el(tag, attrs, text){const e=document.createElementNS(SVGNS,tag);for(const k in (attrs||{})) e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}
+// Clears a node's children, but keeps any <title> and <desc> so chart SVGs keep their accessible name and description after every redraw.
+function clear(node){for(const c of Array.from(node.childNodes)){const t=(c.localName||"").toLowerCase();if(c.nodeType===1&&(t==="title"||t==="desc"))continue;node.removeChild(c);}}
+function mean(a){return a.reduce((s,v)=>s+v,0)/a.length;}
+function popSD(a){const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length);}
+function sampSD(a){if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/(a.length-1));}
+function f(x,d){return (x==null||Number.isNaN(x))?"—":Number(x).toFixed(d==null?3:d);}
+function sgn(x,d){if(x==null||Number.isNaN(x))return "—";const v=Number(x).toFixed(d==null?3:d);return (Number(v)>0?"+":"")+v;}
+function randInt(n){return Math.floor(Math.random()*n);}
+function normal(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function binom(n,p){let x=0;for(let i=0;i<n;i++)if(Math.random()<p)x++;return x;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=randInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function announce(msg){const live=$("live");if(!live)return;live.textContent="";setTimeout(()=>{live.textContent=msg;},40);}
+function niceStep(range,target){const raw=range/target;const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;const s=m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10;return s*p;}
+function ticks(lo,hi,target){const st=niceStep(hi-lo,target||6);const out=[];for(let t=Math.ceil(lo/st-1e-9)*st;t<=hi+1e-9;t+=st)out.push(Math.abs(t)<1e-12?0:t);return {st,out};}
+function fmtTick(v,st){const d=st>=1?0:st>=0.1?1:st>=0.01?2:3;return v.toFixed(d);}
+// Generic axis frame. Returns scale functions.
+function frame(svg,W,H,m,xr,yr,opt){
+  opt=opt||{};
+  const X=(x)=>m.l+(x-xr[0])/(xr[1]-xr[0])*(W-m.l-m.r);
+  const Y=(y)=>H-m.b-(y-yr[0])/(yr[1]-yr[0])*(H-m.t-m.b);
+  svg.appendChild(el("line",{x1:m.l,y1:H-m.b,x2:W-m.r,y2:H-m.b,stroke:COL.slate,"stroke-width":1.5}));
+  svg.appendChild(el("line",{x1:m.l,y1:m.t,x2:m.l,y2:H-m.b,stroke:COL.slate,"stroke-width":1.5}));
+  const tx=opt.xticks||ticks(xr[0],xr[1],opt.nxt||7);
+  for(const t of tx.out){const x=X(t);svg.appendChild(el("line",{x1:x,y1:H-m.b,x2:x,y2:H-m.b+5,stroke:COL.slate}));
+    svg.appendChild(el("text",{x:x,y:H-m.b+20,"text-anchor":"middle","font-size":13,fill:COL.slate},opt.xfmt?opt.xfmt(t):fmtTick(t,tx.st)));
+    if(opt.xgrid)svg.appendChild(el("line",{x1:x,y1:m.t,x2:x,y2:H-m.b,stroke:COL.grid,"stroke-width":1}));}
+  const ty=opt.yticks||ticks(yr[0],yr[1],opt.nyt||5);
+  for(const t of ty.out){const y=Y(t);svg.appendChild(el("line",{x1:m.l-5,y1:y,x2:m.l,y2:y,stroke:COL.slate}));
+    svg.appendChild(el("text",{x:m.l-8,y:y+4,"text-anchor":"end","font-size":13,fill:COL.slate},opt.yfmt?opt.yfmt(t):fmtTick(t,ty.st)));
+    svg.appendChild(el("line",{x1:m.l,y1:y,x2:W-m.r,y2:y,stroke:COL.grid,"stroke-width":1}));}
+  if(opt.xlab)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:H-6,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},opt.xlab));
+  if(opt.ylab)svg.appendChild(el("text",{transform:"rotate(-90 16 "+((m.t+H-m.b)/2)+")",x:16,y:(m.t+H-m.b)/2,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},opt.ylab));
+  if(opt.title)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:m.t-10,"text-anchor":"middle","font-size":15,"font-weight":700,fill:COL.navy},opt.title));
+  return {X,Y};
+}
+function setDesc(id,text){const d=$(id);if(d)d.textContent=text;}
+function fillTable(tbody,rows){clear(tbody);for(const r of rows){const tr=document.createElement("tr");r.forEach((c,i)=>{const cell=document.createElement(i===0&&r.headerFirst?"th":"td");if(i===0&&r.headerFirst)cell.setAttribute("scope","row");cell.textContent=c;tr.appendChild(cell);});tbody.appendChild(tr);}}
+// Animation runner shared by all simulations.
+class Runner{
+  constructor(delays){this.delays=delays;this.speed=REDUCED?"instant":"medium";this.paused=false;this.queue=[];this.timer=null;this.onIdle=null;this.override=null;}
+  get busy(){return this.queue.length>0||this.timer!=null;}
+  delay(){const s=this.override||this.speed;return s==="instant"?0:this.delays[s];}
+  clear(){this.queue=[];this.override=null;if(this.timer){clearTimeout(this.timer);this.timer=null;}}
+  pause(){this.paused=true;if(this.timer){clearTimeout(this.timer);this.timer=null;}this.sync();}
+  resume(){this.paused=false;this.sync();this.pump();}
+  stepOnce(){this.pause();if(this.queue.length){const fn=this.queue.shift();fn();}if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();}this.sync();}
+  pump(){
+    if(this.paused)return;
+    if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();this.sync();return;}
+    const d=this.delay();
+    if(d===0){let guard=0;while(this.queue.length&&!this.paused&&guard++<200000){const fn=this.queue.shift();fn();}
+      if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();}this.sync();return;}
+    this.timer=setTimeout(()=>{this.timer=null;if(this.paused)return;const fn=this.queue.shift();if(fn)fn();this.pump();},d);
+  }
+  start(){this.paused=false;this.sync();this.pump();}
+  sync(){const b=$("pauseBtn");if(!b)return;b.textContent=this.paused?"Resume":"Pause";b.setAttribute("aria-pressed",this.paused?"true":"false");}
+}
+function wireRunner(R,onStepIdle,onReset){
+  const sp=$("speed");if(REDUCED)sp.value="instant";R.speed=sp.value;
+  sp.addEventListener("change",()=>{R.speed=sp.value;});
+  $("pauseBtn").addEventListener("click",()=>{if(R.paused){R.resume();announce("Resumed.");}else{R.pause();announce("Paused.");}});
+  $("stepBtn").addEventListener("click",()=>{if(R.queue.length){R.stepOnce();if(!R.queue.length)announce(($("live").textContent||""));}else if(onStepIdle){onStepIdle();}});
+  $("resetBtn").addEventListener("click",onReset);
+  R.sync();
+}
+
+
+const TRUE_P=0.5, TRUE_MU=100, SIGMA=15;
+const Z={0.8:1.28155,0.9:1.64485,0.95:1.95996,0.99:2.57583};
+const T={19:{0.8:1.32773,0.9:1.72913,0.95:2.09302,0.99:2.86093},
+         49:{0.8:1.29907,0.9:1.67655,0.95:2.00958,0.99:2.67995},
+         99:{0.8:1.29016,0.9:1.66039,0.95:1.98422,0.99:2.62641},
+         249:{0.8:1.28496,0.9:1.65100,0.95:1.96954,0.99:2.59572}};
+let param="p", conf=0.95, n=50;
+let cis=[]; // {est, lo, hi, hit}
+const R=new Runner({slow:700,medium:250,fast:60});
+const truth=()=>param==="p"?TRUE_P:TRUE_MU;
+const crit=()=>param==="p"?Z[conf]:T[n-1][conf];
+const dp=()=>param==="p"?3:2;
+function makeCI(){
+  let est,lo,hi;
+  if(param==="p"){const x=binom(n,TRUE_P);est=x/n;const se=Math.sqrt(est*(1-est)/n);lo=est-crit()*se;hi=est+crit()*se;}
+  else{const v=[];for(let i=0;i<n;i++)v.push(TRUE_MU+SIGMA*normal());est=mean(v);const s=sampSD(v);const E=crit()*s/Math.sqrt(n);lo=est-E;hi=est+E;}
+  return {est,lo,hi,hit:lo<=truth()&&truth()<=hi};
+}
+function addOne(){
+  const c=makeCI();cis.push(c);render();
+  const k=cis.length,h=cis.filter(x=>x.hit).length;
+  if(R.delay()>=200||R.paused||!R.queue.length)announce("Interval "+k+": "+f(c.lo,dp())+" to "+f(c.hi,dp())+", "+(c.hit?"hit ✓, captures":"miss ✕, does not capture")+" the true "+(param==="p"?"p":"μ")+" = "+truth()+". Capture so far: "+h+" / "+k+" = "+(100*h/k).toFixed(1)+"%.");
+}
+function request(count,manual){
+  if(R.busy){announce("Still drawing. Press Pause, or wait for it to finish.");return;}
+  for(let j=0;j<count;j++)R.queue.push(addOne);
+  R.queue.push(()=>{const k=cis.length,h=cis.filter(x=>x.hit).length;render();announce("Drew "+count+" interval"+(count>1?"s":"")+". Capture rate: "+h+" / "+k+" = "+(100*h/k).toFixed(1)+"%. Confidence level: "+Math.round(conf*100)+"%.");});
+  if(manual){R.pause();R.stepOnce();}else R.start();
+}
+function render(){
+  const k=cis.length,h=cis.filter(x=>x.hit).length;
+  $("sK").textContent=k;$("sHit").textContent=h;$("sMiss").textContent=k-h;
+  $("sPct").textContent=k?h+" / "+k+" = "+(100*h/k).toFixed(1)+"%":"—";
+  $("sConf").textContent=Math.round(conf*100)+"%";
+  $("kCrit").textContent=param==="p"?"Critical value z*":"Critical value t* (df = "+(n-1)+")";
+  $("sCrit").textContent=f(crit(),3);
+  $("estHead").textContent=param==="p"?"Sample proportion p̂":"Sample mean x̄";
+  $("parHead").textContent=param==="p"?"True p":"True μ";
+  drawChart();
+  const show=cis.slice(-100);
+  const rows=[];for(let i=show.length-1;i>=0;i--){const c=show[i];const idx=cis.length-show.length+i+1;const r=[String(idx),f(c.est,dp()),f(c.lo,dp()),f(c.hi,dp()),param==="p"?"0.500":"100.00",c.hit?"Hit ✓":"Miss ✕"];r.headerFirst=true;rows.push(r);}
+  if(rows.length)fillTable($("ciBody"),rows);else $("ciBody").innerHTML='<tr><td colspan="6">No intervals drawn yet.</td></tr>';
+}
+function drawChart(){
+  const svg=$("chart");clear(svg);
+  const show=cis.slice(-100);const m=show.length;
+  const W=820,rowH=Math.max(3.2,Math.min(16,300/Math.max(m,20)));
+  const H=Math.round(70+Math.max(m,1)*rowH+ (m?0:60));
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  const mg={l:60,r:64,t:40,b:46};
+  let lo,hi;
+  if(param==="p"){const se=Math.sqrt(0.25/n);lo=0.5-4.2*se*crit()/1.96;hi=0.5+4.2*se*crit()/1.96;}
+  else{const se=SIGMA/Math.sqrt(n);lo=100-4.2*se*crit()/1.96;hi=100+4.2*se*crit()/1.96;}
+  for(const c of show){lo=Math.min(lo,c.lo);hi=Math.max(hi,c.hi);}
+  const pad=(hi-lo)*0.05;lo-=pad;hi+=pad;
+  const X=(x)=>mg.l+(x-lo)/(hi-lo)*(W-mg.l-mg.r);
+  // x axis at bottom
+  const axY=H-mg.b+6;
+  svg.appendChild(el("line",{x1:mg.l,y1:axY,x2:W-mg.r,y2:axY,stroke:COL.slate,"stroke-width":1.5}));
+  const tk=ticks(lo,hi,7);
+  for(const t of tk.out){svg.appendChild(el("line",{x1:X(t),y1:axY,x2:X(t),y2:axY+5,stroke:COL.slate}));
+    svg.appendChild(el("text",{x:X(t),y:axY+20,"text-anchor":"middle","font-size":13,fill:COL.slate},param==="p"?t.toFixed(2):fmtTick(t,tk.st)));}
+  svg.appendChild(el("text",{x:(mg.l+W-mg.r)/2,y:H-4,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},param==="p"?"Proportion":"Mean"));
+  // intervals: first drawn at bottom
+  show.forEach((c,i)=>{
+    const y=axY-8-(i+0.5)*rowH;
+    const sw=Math.max(2,Math.min(6,rowH*0.55));
+    const a={x1:X(c.lo),y1:y,x2:X(c.hi),y2:y,"stroke-width":sw};
+    if(c.hit){a.stroke=COL.teal;}else{a.stroke=COL.crimson;a["stroke-dasharray"]=(sw*1.6)+" "+(sw*1.1);}
+    svg.appendChild(el("line",a));
+    const fs=Math.max(10,Math.min(14,rowH*0.95));
+    svg.appendChild(el("text",{x:W-mg.r+22,y:y+fs*0.35,"text-anchor":"middle","font-size":fs,"font-weight":700,fill:c.hit?COL.teal:COL.crimson},c.hit?"✓":"✕"));
+    if(rowH>=9)svg.appendChild(el("text",{x:mg.l-8,y:y+4,"text-anchor":"end","font-size":Math.min(11,rowH-1),fill:COL.slate},String(cis.length-show.length+i+1)));
+  });
+  // true line on top
+  svg.appendChild(el("line",{x1:X(truth()),y1:mg.t-8,x2:X(truth()),y2:axY,stroke:COL.slate,"stroke-width":3}));
+  svg.appendChild(el("text",{x:X(truth()),y:mg.t-14,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},(param==="p"?"True p = 0.50":"True μ = 100")));
+  if(!m)svg.appendChild(el("text",{x:W/2,y:mg.t+40,"text-anchor":"middle","font-size":15,fill:COL.slate},"Draw confidence intervals to see them here."));
+  else if(cis.length>100)svg.appendChild(el("text",{x:W-mg.r,y:mg.t-14,"text-anchor":"end","font-size":12,fill:COL.slate},"Showing the most recent 100 of "+cis.length));
+  const k=cis.length,h=cis.filter(x=>x.hit).length;
+  setDesc("chart-desc",k?k+" intervals drawn; "+h+" hits and "+(k-h)+" misses, capture percentage "+(100*h/k).toFixed(1)+"%.":"No intervals drawn yet.");
+}
+function resetAll(msg){R.clear();R.paused=false;cis=[];render();R.sync();if(msg)announce(msg);}
+function settingsChanged(){resetAll(null);announce("Settings: "+(param==="p"?"proportion p":"mean μ")+", "+Math.round(conf*100)+"% confidence, n = "+n+". Previous intervals cleared.");}
+document.querySelectorAll('input[name="param"]').forEach(r=>r.addEventListener("change",()=>{if(r.checked){param=r.value;settingsChanged();}}));
+$("conf").addEventListener("change",()=>{conf=+$("conf").value;settingsChanged();});
+$("nsel").addEventListener("change",()=>{n=+$("nsel").value;settingsChanged();});
+$("draw1").addEventListener("click",()=>request(1));
+$("draw25").addEventListener("click",()=>request(25));
+$("draw100").addEventListener("click",()=>request(100));
+wireRunner(R,()=>{request(1,true);},()=>resetAll("Reset. All intervals cleared."));
+render();
+
+</script>
+</body>
+</html>
