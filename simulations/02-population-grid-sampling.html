@@ -138,7 +138,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
         <ul class="legend" id="gridLegend"></ul>
         <details>
           <summary>Show the full population as a table</summary>
-          <div class="tablewrap" id="popTableWrap"></div>
+          <div class="tablewrap" id="popTableWrap" tabindex="0" role="region" aria-label="Full 100-member population data table"></div>
         </details>
       </div>
       <div>
@@ -187,7 +187,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
       <div class="stat"><span class="k" id="kCur2">Sample SD s</span><span class="v" id="cSD">—</span></div>
       <div class="stat"><span class="k" id="kCur3">Difference from μ (x̄ − μ)</span><span class="v" id="cDiff">—</span></div>
     </div>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Current sample members table">
       <table>
         <caption id="curCap">Members in the current sample, in the order they were picked</caption>
         <thead><tr><th scope="col">Pick order</th><th scope="col">Member ID</th><th scope="col" id="curValHead">Study hours</th></tr></thead>
@@ -207,7 +207,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
       <div class="stat"><span class="k" id="kRun4">Theoretical standard error</span><span class="v" id="rSE">—</span></div>
     </div>
     <p class="note">Every single sample statistic is a little off from the population value, sometimes above and sometimes below. But each sample statistic is <strong>unbiased</strong>: across many samples, the overestimates and underestimates balance out. So the running average of the sample statistics gets closer to the true population value as <em>k</em> grows.</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Sample runs results table">
       <table>
         <caption id="histCap">Every sample drawn so far, with the running average after each sample</caption>
         <thead><tr><th scope="col">Sample k</th><th scope="col" id="histValHead">Sampled study hours</th><th scope="col" id="histStatHead">Sample mean x̄</th><th scope="col" id="histSDHead">Sample SD s</th><th scope="col" id="histRunHead">Running average of x̄</th></tr></thead>
