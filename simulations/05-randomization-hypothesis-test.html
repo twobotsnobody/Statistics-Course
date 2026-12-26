@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Randomization Hypothesis Test · STAT C1000 Simulation</title>
+<style>
+:root{--navy:#1F4E79;--teal:#00695C;--amber:#9A5B00;--crimson:#B71C1C;--slate:#263238;--line:#5B6B73;--bg:#F4F7FA;--card:#fff;--soft:#E8EEF4}
+*{box-sizing:border-box}
+html{font-size:100%}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--slate);background:var(--bg);line-height:1.5}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:.6rem 1rem;z-index:20;font-weight:700}
+.skip:focus{left:.5rem;top:.5rem}
+header.site{background:var(--navy);color:#fff;padding:1rem 1.25rem 1.1rem}
+header.site a{color:#fff}
+header.site h1{margin:.15rem 0 .3rem;font-size:1.7rem;line-height:1.25}
+header.site p{margin:.2rem 0}
+.eyebrow{font-weight:700;letter-spacing:.02em}
+main{max-width:1150px;margin:0 auto;padding:.5rem 1rem 1rem}
+section.card{background:var(--card);border:1px solid #B8C4CC;border-radius:10px;padding:.9rem 1.1rem 1.1rem;margin:1rem 0}
+h2{color:var(--navy);margin:.2rem 0 .6rem;font-size:1.3rem}
+h3{color:var(--teal);margin:.8rem 0 .4rem;font-size:1.08rem}
+p{margin:.4rem 0}
+button,select,input[type=number],input[type=range]{font:inherit}
+button{min-height:44px;padding:.4rem .9rem;border-radius:8px;border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#fff;color:var(--navy)}
+button.warn{background:#fff;color:var(--crimson);border-color:var(--crimson)}
+button:hover{filter:brightness(1.1)}
+button:disabled{background:#E0E4E8;border-color:#5B6B73;color:#3E4C54;cursor:not-allowed;filter:none}
+select,input[type=number]{min-height:44px;padding:.3rem .5rem;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--slate)}
+input[type=range]{min-height:44px;accent-color:var(--navy);width:min(100%,320px)}
+input[type=radio],input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--navy);vertical-align:middle}
+:focus-visible{outline:3px solid #9A5B00;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+header.site :focus-visible{outline-color:#FFD180;box-shadow:0 0 0 3px #1F4E79}
+.controls{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:.2rem}
+.field label,legend{font-weight:700}
+fieldset{border:2px solid #B8C4CC;border-radius:8px;padding:.3rem .8rem .5rem;margin:0}
+fieldset label{margin-right:.8rem;display:inline-block;padding:.25rem 0}
+.btnrow{display:flex;flex-wrap:wrap;gap:.5rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin:.5rem 0}
+.stat{border:2px solid #B8C4CC;border-radius:8px;padding:.5rem .7rem;background:#F8FBFD}
+.stat .k{display:block;font-size:.92rem}
+.stat .v{display:block;font-size:1.35rem;font-weight:800;color:var(--navy)}
+.stat.emph{border-color:var(--teal);border-width:3px}
+.stat.emph .v{color:var(--teal)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.note{border-left:6px solid var(--amber);background:#FFF8EE;padding:.5rem .8rem;margin:.6rem 0}
+.live{border-left:6px solid var(--teal);background:#F1FAF8;padding:.5rem .8rem;margin:.6rem 0;min-height:2.4rem}
+.live::before{content:"Status: ";font-weight:700}
+.tablewrap{overflow-x:auto;margin:.5rem 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:700;color:var(--navy);margin-bottom:.35rem}
+th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;vertical-align:top}
+thead th{background:var(--navy);color:#fff}
+tbody th{background:var(--soft);color:var(--slate)}
+tbody tr:nth-child(even) td{background:#F6F8FA}
+.chart{width:100%;height:auto;display:block;background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;list-style:none;padding:0;margin:.4rem 0;font-size:.95rem}
+.legend li{display:flex;align-items:center;gap:.4rem}
+.sw{display:inline-block;width:34px;height:0;border-top:4px solid var(--navy);vertical-align:middle}
+footer.site{text-align:center;padding:1rem;border-top:2px solid var(--navy);margin-top:1rem;background:#fff}
+details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px;padding:.3rem 0}
+.hit{color:var(--teal);font-weight:700}
+.miss{color:var(--crimson);font-weight:700}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{button,select{border-color:#000}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site">
+  <p class="eyebrow">STAT C1000 · Introduction to Statistics · Module 13 (Hypothesis Testing)</p>
+  <h1>Hypothesis Testing with a Randomization Test</h1>
+  <p>Assume the null hypothesis is true, simulate the study thousands of times, and see how often chance alone produces a result as extreme as the one that was observed.</p>
+  <nav aria-label="Simulation navigation"><a href="index.html">← All STAT C1000 simulations</a></nav>
+</header>
+<main id="main">
+  <section class="card" aria-labelledby="how-h">
+    <h2 id="how-h">How to use this simulation</h2>
+    <ol>
+      <li>Choose a scenario and read its hypotheses.</li>
+      <li>Press <strong>Simulate 1 Null Trial</strong> to watch one repetition of the study <em>assuming H₀ is true</em>. Then use <strong>Simulate 100</strong> or <strong>Simulate 1,000</strong>.</li>
+      <li>Each dot in the null distribution is one simulated result. Results at or beyond the observed result are marked in crimson with hatching and ✕ markers.</li>
+      <li>The <strong>simulated P-value</strong> is the proportion of simulated trials at or beyond the observed result. A small P-value means the observed result would be rare if H₀ were true, which is evidence against H₀.</li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="ctl-h">
+    <h2 id="ctl-h">Controls</h2>
+    <div class="controls">
+      <fieldset>
+        <legend>Scenario</legend>
+        <label><input type="radio" name="scen" value="helper" checked> A: Helper vs. Hinderer baby-choice study</label>
+        <label><input type="radio" name="scen" value="teaF"> B: Lady Tasting Tea (Fisher's design)</label>
+        <label><input type="radio" name="scen" value="custom"> Custom</label>
+      </fieldset>
+    </div>
+    <div id="scenText" class="note"></div>
+    <fieldset id="customBox" hidden>
+      <legend>Custom settings (binomial model)</legend>
+      <div class="controls">
+        <div class="field"><label for="cN">Number of trials n</label><input type="number" id="cN" min="1" max="500" step="1" value="20"></div>
+        <div class="field"><label for="cX">Observed successes x</label><input type="number" id="cX" min="0" max="500" step="1" value="14"></div>
+        <div class="field"><label for="cP">Null proportion p₀</label><input type="number" id="cP" min="0.01" max="0.99" step="0.01" value="0.50"></div>
+        <div class="field"><label for="cTail">Alternative hypothesis</label>
+          <select id="cTail"><option value="right">Hₐ: p &gt; p₀ (right-tailed)</option><option value="left">Hₐ: p &lt; p₀ (left-tailed)</option><option value="two">Hₐ: p ≠ p₀ (two-tailed)</option></select></div>
+        <button type="button" id="cApply">Apply Custom Settings</button>
+      </div>
+      <p id="cErr" class="miss" role="alert"></p>
+    </fieldset>
+    <fieldset id="teaBox" hidden>
+      <legend>Lady Tasting Tea: observed result</legend>
+      <label><input type="radio" name="teaObs" value="8" checked> 8 of 8 cups correctly identified</label>
+      <label><input type="radio" name="teaObs" value="6"> 6 of 8 cups correctly identified</label>
+    </fieldset>
+    <div class="controls" style="margin-top:.7rem">
+      <div class="btnrow" role="group" aria-label="Simulate null trials">
+        <button type="button" id="sim1">Simulate 1 Null Trial</button>
+        <button type="button" id="sim10">Simulate 10</button>
+        <button type="button" id="sim100">Simulate 100</button>
+        <button type="button" id="sim1000">Simulate 1,000</button>
+      </div>
+      <div class="field">
+        <label for="speed">Speed</label>
+        <select id="speed"><option value="slow">Slow</option><option value="medium" selected>Medium</option><option value="fast">Fast</option><option value="instant">Instant</option></select>
+      </div>
+      <div class="btnrow" role="group" aria-label="Animation controls">
+        <button type="button" class="secondary" id="pauseBtn" aria-pressed="false">Pause</button>
+        <button type="button" class="secondary" id="stepBtn">Step</button>
+        <button type="button" class="warn" id="resetBtn">Reset</button>
+      </div>
+    </div>
+    <p id="live" class="live" aria-live="polite">No null trials simulated yet.</p>
+  </section>
+
+  <section class="card" aria-labelledby="res-h">
+    <h2 id="res-h">Results</h2>
+    <div class="stats">
+      <div class="stat"><span class="k">Null trials simulated</span><span class="v" id="sT">0</span></div>
+      <div class="stat"><span class="k" id="kExt">Trials at or beyond observed</span><span class="v" id="sExt">0</span></div>
+      <div class="stat emph"><span class="k">Simulated P-value</span><span class="v" id="sP">—</span></div>
+      <div class="stat"><span class="k">Observed result</span><span class="v" id="sObs">—</span></div>
+      <div class="stat"><span class="k">Exact P-value (for comparison)</span><span class="v" id="sExact">—</span></div>
+      <div class="stat"><span class="k">Latest simulated trial</span><span class="v" id="sLast">—</span></div>
+    </div>
+    <h3 id="chart-h">Null distribution of simulated results</h3>
+    <svg id="chart" class="chart" viewBox="0 0 820 380" role="img" aria-labelledby="chart-title chart-desc">
+      <title id="chart-title">Dotplot or histogram of results simulated under the null hypothesis</title>
+      <desc id="chart-desc">No null trials simulated yet.</desc>
+    </svg>
+    <ul class="legend" aria-hidden="true">
+      <li><svg width="22" height="18"><circle cx="11" cy="9" r="6" fill="#1F4E79"/></svg> Simulated result not as extreme as observed (navy filled circle / plain bar)</li>
+      <li><svg width="22" height="18"><circle cx="11" cy="9" r="6" fill="#F6D5D5" stroke="#B71C1C" stroke-width="2"/><text x="11" y="12.5" font-size="9" fill="#B71C1C" text-anchor="middle" font-weight="bold">✕</text></svg> At or beyond observed: as extreme as, or more extreme than, the observed result (crimson, ✕, hatched bars)</li>
+      <li><svg width="16" height="18"><line x1="8" y1="0" x2="8" y2="18" stroke="#9A5B00" stroke-width="3" stroke-dasharray="6 4"/></svg> Observed result (amber dashed line)</li>
+    </ul>
+    <h3>Interpretation</h3>
+    <p id="interp">Simulate some null trials to get a P-value.</p>
+  </section>
+
+  <section class="card" aria-labelledby="tbl-h">
+    <h2 id="tbl-h">Data summary table</h2>
+    <div class="tablewrap">
+      <table>
+        <caption id="freqCap">Frequency of each simulated result under H₀</caption>
+        <thead><tr><th scope="col" id="resHead">Simulated number of successes</th><th scope="col">Number of simulated trials</th><th scope="col">Proportion of simulated trials</th><th scope="col">As extreme as observed?</th></tr></thead>
+        <tbody id="freqBody"><tr><td colspan="4">No null trials simulated yet.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<footer class="site"><p>© 2027 Christopher A. Frederick. Licensed under CC BY 4.0. Built for STAT C1000.</p></footer>
+
+<script>
+"use strict";
+
+const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SVGNS = "http://www.w3.org/2000/svg";
+const COL = {navy:"#1F4E79",teal:"#00695C",amber:"#9A5B00",crimson:"#B71C1C",slate:"#263238",grid:"#C5D0D6",line:"#5B6B73"};
+const $ = (id) => document.getElementById(id);
+function el(tag, attrs, text){const e=document.createElementNS(SVGNS,tag);for(const k in (attrs||{})) e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}
+// Clears a node's children, but keeps any <title> and <desc> so chart SVGs keep their accessible name and description after every redraw.
+function clear(node){for(const c of Array.from(node.childNodes)){const t=(c.localName||"").toLowerCase();if(c.nodeType===1&&(t==="title"||t==="desc"))continue;node.removeChild(c);}}
+function mean(a){return a.reduce((s,v)=>s+v,0)/a.length;}
+function popSD(a){const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length);}
+function sampSD(a){if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/(a.length-1));}
+function f(x,d){return (x==null||Number.isNaN(x))?"—":Number(x).toFixed(d==null?3:d);}
+function sgn(x,d){if(x==null||Number.isNaN(x))return "—";const v=Number(x).toFixed(d==null?3:d);return (Number(v)>0?"+":"")+v;}
+function randInt(n){return Math.floor(Math.random()*n);}
+function normal(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function binom(n,p){let x=0;for(let i=0;i<n;i++)if(Math.random()<p)x++;return x;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=randInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function announce(msg){const live=$("live");if(!live)return;live.textContent="";setTimeout(()=>{live.textContent=msg;},40);}
+function niceStep(range,target){const raw=range/target;const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;const s=m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10;return s*p;}
+function ticks(lo,hi,target){const st=niceStep(hi-lo,target||6);const out=[];for(let t=Math.ceil(lo/st-1e-9)*st;t<=hi+1e-9;t+=st)out.push(Math.abs(t)<1e-12?0:t);return {st,out};}
+function fmtTick(v,st){const d=st>=1?0:st>=0.1?1:st>=0.01?2:3;return v.toFixed(d);}
+// Generic axis frame. Returns scale functions.
+function frame(svg,W,H,m,xr,yr,opt){
+  opt=opt||{};
+  const X=(x)=>m.l+(x-xr[0])/(xr[1]-xr[0])*(W-m.l-m.r);
+  const Y=(y)=>H-m.b-(y-yr[0])/(yr[1]-yr[0])*(H-m.t-m.b);
+  svg.appendChild(el("line",{x1:m.l,y1:H-m.b,x2:W-m.r,y2:H-m.b,stroke:COL.slate,"stroke-width":1.5}));
+  svg.appendChild(el("line",{x1:m.l,y1:m.t,x2:m.l,y2:H-m.b,stroke:COL.slate,"stroke-width":1.5}));
+  const tx=opt.xticks||ticks(xr[0],xr[1],opt.nxt||7);
+  for(const t of tx.out){const x=X(t);svg.appendChild(el("line",{x1:x,y1:H-m.b,x2:x,y2:H-m.b+5,stroke:COL.slate}));
+    svg.appendChild(el("text",{x:x,y:H-m.b+20,"text-anchor":"middle","font-size":13,fill:COL.slate},opt.xfmt?opt.xfmt(t):fmtTick(t,tx.st)));
+    if(opt.xgrid)svg.appendChild(el("line",{x1:x,y1:m.t,x2:x,y2:H-m.b,stroke:COL.grid,"stroke-width":1}));}
+  const ty=opt.yticks||ticks(yr[0],yr[1],opt.nyt||5);
+  for(const t of ty.out){const y=Y(t);svg.appendChild(el("line",{x1:m.l-5,y1:y,x2:m.l,y2:y,stroke:COL.slate}));
+    svg.appendChild(el("text",{x:m.l-8,y:y+4,"text-anchor":"end","font-size":13,fill:COL.slate},opt.yfmt?opt.yfmt(t):fmtTick(t,ty.st)));
+    svg.appendChild(el("line",{x1:m.l,y1:y,x2:W-m.r,y2:y,stroke:COL.grid,"stroke-width":1}));}
+  if(opt.xlab)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:H-6,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},opt.xlab));
+  if(opt.ylab)svg.appendChild(el("text",{transform:"rotate(-90 16 "+((m.t+H-m.b)/2)+")",x:16,y:(m.t+H-m.b)/2,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},opt.ylab));
+  if(opt.title)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:m.t-10,"text-anchor":"middle","font-size":15,"font-weight":700,fill:COL.navy},opt.title));
+  return {X,Y};
+}
+function setDesc(id,text){const d=$(id);if(d)d.textContent=text;}
+function fillTable(tbody,rows){clear(tbody);for(const r of rows){const tr=document.createElement("tr");r.forEach((c,i)=>{const cell=document.createElement(i===0&&r.headerFirst?"th":"td");if(i===0&&r.headerFirst)cell.setAttribute("scope","row");cell.textContent=c;tr.appendChild(cell);});tbody.appendChild(tr);}}
+// Animation runner shared by all simulations.
+class Runner{
+  constructor(delays){this.delays=delays;this.speed=REDUCED?"instant":"medium";this.paused=false;this.queue=[];this.timer=null;this.onIdle=null;this.override=null;}
+  get busy(){return this.queue.length>0||this.timer!=null;}
+  delay(){const s=this.override||this.speed;return s==="instant"?0:this.delays[s];}
+  clear(){this.queue=[];this.override=null;if(this.timer){clearTimeout(this.timer);this.timer=null;}}
+  pause(){this.paused=true;if(this.timer){clearTimeout(this.timer);this.timer=null;}this.sync();}
+  resume(){this.paused=false;this.sync();this.pump();}
+  stepOnce(){this.pause();if(this.queue.length){const fn=this.queue.shift();fn();}if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();}this.sync();}
+  pump(){
+    if(this.paused)return;
+    if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();this.sync();return;}
+    const d=this.delay();
+    if(d===0){let guard=0;while(this.queue.length&&!this.paused&&guard++<200000){const fn=this.queue.shift();fn();}
+      if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();}this.sync();return;}
+    this.timer=setTimeout(()=>{this.timer=null;if(this.paused)return;const fn=this.queue.shift();if(fn)fn();this.pump();},d);
+  }
+  start(){this.paused=false;this.sync();this.pump();}
+  sync(){const b=$("pauseBtn");if(!b)return;b.textContent=this.paused?"Resume":"Pause";b.setAttribute("aria-pressed",this.paused?"true":"false");}
+}
+function wireRunner(R,onStepIdle,onReset){
+  const sp=$("speed");if(REDUCED)sp.value="instant";R.speed=sp.value;
+  sp.addEventListener("change",()=>{R.speed=sp.value;});
+  $("pauseBtn").addEventListener("click",()=>{if(R.paused){R.resume();announce("Resumed.");}else{R.pause();announce("Paused.");}});
+  $("stepBtn").addEventListener("click",()=>{if(R.queue.length){R.stepOnce();if(!R.queue.length)announce(($("live").textContent||""));}else if(onStepIdle){onStepIdle();}});
+  $("resetBtn").addEventListener("click",onReset);
+  R.sync();
+}
+
+
+function logC(n,k){if(k<0||k>n)return -Infinity;let s=0;for(let i=1;i<=k;i++)s+=Math.log(n-k+i)-Math.log(i);return s;}
+function binomPmf(n,k,p){return Math.exp(logC(n,k)+k*Math.log(p)+(n-k)*Math.log(1-p));}
+// Fisher tea: lady names 4 cups "tea first". K = number of true tea-first cups among those 4 ~ Hypergeometric(8,4,4). Correct = 2K.
+function teaDraw(){const cups=shuffle([1,1,1,1,0,0,0,0]);let K=0;for(let i=0;i<4;i++)K+=cups[i];return 2*K;}
+const TEA_EXACT={0:1/70,2:16/70,4:36/70,6:16/70,8:1/70};
+const SCEN={
+  helper:{kind:"binom",n:16,x:14,p0:0.5,tail:"right",unit:"infants choosing the helper"},
+  teaF:{kind:"tea",x:8,tail:"right",unit:"cups correctly identified"},
+  custom:{kind:"binom",n:20,x:14,p0:0.5,tail:"right",unit:"successes"}
+};
+let scen="helper";
+let trials=[]; // simulated statistics
+const R=new Runner({slow:700,medium:220,fast:40});
+const C=()=>SCEN[scen];
+function simulateOne(){const c=C();return c.kind==="tea"?teaDraw():binom(c.n,c.p0);}
+function extreme(v){const c=C();
+  if(c.tail==="right")return v>=c.x;
+  if(c.tail==="left")return v<=c.x;
+  // two-tailed: outcomes whose null probability is no larger than that of the observed result
+  return binomPmf(c.n,v,c.p0)<=binomPmf(c.n,c.x,c.p0)*(1+1e-9);
+}
+function nullMean(){const c=C();return c.kind==="tea"?4:c.n*c.p0;}
+function exactP(){const c=C();
+  if(c.kind==="tea"){let s=0;for(const k of [0,2,4,6,8])if(k>=c.x)s+=TEA_EXACT[k];return s;}
+  let s=0;for(let k=0;k<=c.n;k++){if(extremeBinom(k))s+=binomPmf(c.n,k,c.p0);}return s;
+}
+function extremeBinom(k){return extreme(k);}
+function tailText(){const c=C();return c.tail==="right"?"at or above":c.tail==="left"?"at or below":"as far or farther from the null mean than";}
+function pfmt(p){if(p===0)return "0";if(p<0.001)return p.toExponential(2);}
+function pStr(p){return p<0.0005&&p>0?p.toExponential(2):p.toFixed(3);}
+
+function addOne(){const v=simulateOne();trials.push(v);render();
+  if((R.delay()>=200||R.paused)&&R.queue.length>=0)announce("Null trial "+trials.length+": "+v+" "+C().unit+"."+(extreme(v)?" This is "+tailText()+" the observed result.":""));
+}
+function request(count,manual){
+  if(R.busy){announce("Still simulating. Press Pause, or wait for it to finish.");return;}
+  for(let j=0;j<count;j++)R.queue.push(addOne);
+  R.queue.push(()=>{render();const t=trials.length,e=trials.filter(extreme).length;announce("Simulated "+count+" null trial"+(count>1?"s":"")+". "+e+" of "+t+" simulated results were "+tailText()+" the observed result. Simulated P-value = "+pStr(e/t)+". "+shortInterp(e/t));});
+  if(manual){R.pause();R.stepOnce();}else R.start();
+}
+function shortInterp(p){return p<=0.05?"This is a small P-value, so the observed result is unlikely if H₀ is true.":"This P-value is not small, so the observed result could easily happen by chance if H₀ is true.";}
+function obsText(){const c=C();return c.kind==="tea"?c.x+" of 8 cups":c.x+" of "+c.n;}
+function render(){
+  const c=C(),t=trials.length,e=trials.filter(extreme).length;
+  $("sT").textContent=t.toLocaleString("en-US");$("sExt").textContent=e.toLocaleString("en-US");
+  $("sP").textContent=t?pStr(e/t):"—";
+  $("sObs").textContent=obsText();
+  $("sExact").textContent=pStr(exactP());
+  $("sLast").textContent=t?String(trials[t-1]):"—";
+  $("kExt").textContent="Trials "+tailText()+" observed";
+  drawChart();
+  if(t){
+    const p=e/t;
+    $("interp").textContent="In "+t.toLocaleString("en-US")+" simulated repetitions of the study, assuming H₀ is true, "+e.toLocaleString("en-US")+" gave a result "+tailText()+" the observed "+obsText()+". The simulated P-value is "+e.toLocaleString("en-US")+" / "+t.toLocaleString("en-US")+" = "+pStr(p)+". "+
+      (p<=0.05?"Because this is small (0.05 or less), a result like the observed one would be rare if H₀ were true. This is evidence against H₀ and in favor of Hₐ.":"Because this is not small (greater than 0.05), a result like the observed one could reasonably happen by chance if H₀ were true. This is not strong evidence against H₀.")+
+      " For comparison, the exact P-value is "+pStr(exactP())+". A P-value is the probability of a result like the observed one or more extreme, assuming H₀ is true; it is not the probability that H₀ is true.";
+  } else $("interp").textContent="Simulate some null trials to get a P-value. For comparison, the exact P-value for this scenario is "+pStr(exactP())+".";
+  // frequency table
+  const vals=c.kind==="tea"?[0,2,4,6,8]:Array.from({length:c.n+1},(_,i)=>i);
+  if(t){
+    const cnt={};trials.forEach(v=>cnt[v]=(cnt[v]||0)+1);
+    const rows=vals.filter(v=>cnt[v]||true).map(v=>{const r=[String(v),String(cnt[v]||0),f((cnt[v]||0)/t,3),extreme(v)?"Yes ✕":"No"];r.headerFirst=true;return r;});
+    fillTable($("freqBody"),rows);
+  } else $("freqBody").innerHTML='<tr><td colspan="4">No null trials simulated yet.</td></tr>';
+}
+function drawChart(){
+  const svg=$("chart");clear(svg);const c=C();const W=820,H=380,m={l:64,r:30,t:40,b:58};
+  let defs=el("defs");
+  defs.innerHTML='<pattern id="hatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F6D5D5"/><line x1="0" y1="0" x2="0" y2="7" stroke="#B71C1C" stroke-width="2.5"/></pattern>';
+  svg.appendChild(defs);
+  const vals=c.kind==="tea"?[0,2,4,6,8]:Array.from({length:c.n+1},(_,i)=>i);
+  const lo=vals[0]-0.7, hi=vals[vals.length-1]+0.7;
+  const cnt={};trials.forEach(v=>cnt[v]=(cnt[v]||0)+1);
+  const maxc=Math.max(1,...vals.map(v=>cnt[v]||0));
+  const useDots=trials.length<=300 && maxc<=40;
+  const xlab=c.kind==="tea"?"Cups correctly identified in a simulated null trial":"Number of successes in a simulated null trial";
+  if(useDots){
+    const {X}=frame(svg,W,H,m,[lo,hi],[0,1],{xlab,yticks:{st:1,out:[]},xticks:{st:1,out:vals},title:"Null distribution ("+trials.length+" simulated trials)"});
+    const slot=Math.abs(X(1)-X(0));
+    const r=Math.max(2,Math.min(7,(H-m.t-m.b-30)/(Math.max(maxc,1)*2.3),slot/2.4));
+    for(const v of vals){const k=cnt[v]||0;for(let s=0;s<k;s++){
+      const cx=X(v), cy=H-m.b-r-2-s*(2*r+1.5);
+      if(extreme(v)){svg.appendChild(el("circle",{cx,cy,r,fill:"#F6D5D5",stroke:COL.crimson,"stroke-width":1.8}));
+        if(r>=4.5)svg.appendChild(el("text",{x:cx,y:cy+r*0.45,"text-anchor":"middle","font-size":r*1.2,"font-weight":700,fill:COL.crimson},"✕"));}
+      else svg.appendChild(el("circle",{cx,cy,r:r*0.9,fill:COL.navy}));
+    }}
+    drawObs(svg,X,m,H);
+  } else {
+    const {X,Y}=frame(svg,W,H,m,[lo,hi],[0,maxc*1.12],{xlab,ylab:"Number of simulated trials",xticks:{st:1,out:vals.filter((_,i)=>vals.length<=30||i%Math.ceil(vals.length/20)===0)},title:"Null distribution ("+trials.length.toLocaleString("en-US")+" simulated trials)",nyt:5});
+    const slot=Math.abs(X(1)-X(0));
+    for(const v of vals){const k=cnt[v]||0;if(!k)continue;
+      const a={x:X(v)-slot*0.42,y:Y(k),width:slot*0.84,height:Y(0)-Y(k),"stroke-width":1.5};
+      if(extreme(v)){a.fill="url(#hatch)";a.stroke=COL.crimson;}else{a.fill="#DCE8F3";a.stroke=COL.navy;}
+      svg.appendChild(el("rect",a));
+    }
+    drawObs(svg,X,m,H);
+  }
+  if(!trials.length)svg.appendChild(el("text",{x:W/2,y:H/2,"text-anchor":"middle","font-size":15,fill:COL.slate},"Simulate null trials to build the null distribution."));
+  const t=trials.length,e=trials.filter(extreme).length;
+  setDesc("chart-desc",t?t+" simulated null trials. "+e+" were "+tailText()+" the observed result "+obsText()+". Simulated P-value "+pStr(e/t)+".":"No null trials simulated yet.");
+}
+function drawObs(svg,X,m,H){
+  const c=C();
+  svg.appendChild(el("line",{x1:X(c.x),y1:m.t-6,x2:X(c.x),y2:H-m.b,stroke:COL.amber,"stroke-width":3,"stroke-dasharray":"8 5"}));
+  svg.appendChild(el("text",{x:X(c.x),y:m.t-12,"text-anchor":"middle","font-size":13,"font-weight":700,fill:COL.amber},"Observed = "+c.x));
+}
+function describeScenario(){
+  const box=$("scenText");
+  if(scen==="helper")box.innerHTML="<strong>Scenario A: Helper vs. Hinderer (Hamlin, Wynn &amp; Bloom, 2007).</strong> After watching a puppet show, 16 infants were offered a choice between a “helper” toy and a “hinderer” toy, and 14 of the 16 chose the helper. If infants had no preference, each infant would choose the helper with probability 0.50. <strong>H₀: p = 0.50</strong> (no preference). <strong>Hₐ: p &gt; 0.50</strong> (infants prefer the helper). Each null trial simulates 16 infants who each choose the helper with probability 0.50, like 16 coin flips.";
+  else if(scen==="teaF")box.innerHTML="<strong>Scenario B: Lady Tasting Tea (Fisher).</strong> Eight cups are prepared, 4 with tea poured first and 4 with milk poured first, in random order. The lady names which 4 cups had tea first. <strong>H₀:</strong> she cannot tell and is only guessing, so each of the 70 ways to choose 4 cups out of 8 is equally likely. <strong>Hₐ:</strong> she can tell (more cups correct than guessing would give). Each null trial randomly chooses 4 of the 8 cups as the true tea-first cups. Because mistakes come in pairs, the number correct can only be 0, 2, 4, 6, or 8, so “7 of 8” cannot happen in this design. If she names all 8 correctly, the exact P-value is 1/70 ≈ 0.014.";
+  else box.innerHTML="<strong>Custom:</strong> each null trial simulates n independent trials with success probability p₀, and counts the successes. Set n, the observed x, p₀, and the direction of Hₐ, then press Apply Custom Settings.";
+  $("customBox").hidden=scen!=="custom";
+  $("teaBox").hidden=scen!=="teaF";
+  $("resHead").textContent=SCEN[scen].kind==="tea"?"Cups correctly identified":"Simulated number of successes";
+}
+function resetAll(msg){R.clear();R.paused=false;trials=[];render();R.sync();if(msg)announce(msg);}
+document.querySelectorAll('input[name="scen"]').forEach(r=>r.addEventListener("change",()=>{if(r.checked){scen=r.value;describeScenario();resetAll(null);announce("Scenario changed. Observed result: "+obsText()+". Exact P-value "+pStr(exactP())+". Previous simulations cleared.");}}));
+document.querySelectorAll('input[name="teaObs"]').forEach(r=>r.addEventListener("change",()=>{if(r.checked){SCEN.teaF.x=+r.value;resetAll(null);announce("Observed result set to "+r.value+" of 8. Exact P-value "+pStr(exactP())+". Previous simulations cleared.");}}));
+$("cApply").addEventListener("click",()=>{
+  const n=+$("cN").value,x=+$("cX").value,p=+$("cP").value;
+  let err="";
+  if(!Number.isInteger(n)||n<1||n>500)err="n must be a whole number from 1 to 500.";
+  else if(!Number.isInteger(x)||x<0||x>n)err="x must be a whole number from 0 to n.";
+  else if(!(p>0&&p<1))err="p₀ must be between 0 and 1 (not including 0 or 1).";
+  $("cErr").textContent=err;if(err){announce(err);return;}
+  Object.assign(SCEN.custom,{n,x,p0:p,tail:$("cTail").value});
+  resetAll(null);announce("Custom settings applied: n = "+n+", observed x = "+x+", p₀ = "+p+", "+$("cTail").selectedOptions[0].textContent+". Exact P-value "+pStr(exactP())+".");
+});
+$("sim1").addEventListener("click",()=>request(1));
+$("sim10").addEventListener("click",()=>request(10));
+$("sim100").addEventListener("click",()=>request(100));
+$("sim1000").addEventListener("click",()=>request(1000));
+wireRunner(R,()=>{request(1,true);},()=>resetAll("Reset. All simulated trials cleared."));
+describeScenario();render();
+
+</script>
+</body>
+</html>

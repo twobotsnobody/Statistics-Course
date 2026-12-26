@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Law of Large Numbers · STAT C1000 Simulation</title>
+<style>
+:root{--navy:#1F4E79;--teal:#00695C;--amber:#9A5B00;--crimson:#B71C1C;--slate:#263238;--line:#5B6B73;--bg:#F4F7FA;--card:#fff;--soft:#E8EEF4}
+*{box-sizing:border-box}
+html{font-size:100%}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--slate);background:var(--bg);line-height:1.5}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:.6rem 1rem;z-index:20;font-weight:700}
+.skip:focus{left:.5rem;top:.5rem}
+header.site{background:var(--navy);color:#fff;padding:1rem 1.25rem 1.1rem}
+header.site a{color:#fff}
+header.site h1{margin:.15rem 0 .3rem;font-size:1.7rem;line-height:1.25}
+header.site p{margin:.2rem 0}
+.eyebrow{font-weight:700;letter-spacing:.02em}
+main{max-width:1150px;margin:0 auto;padding:.5rem 1rem 1rem}
+section.card{background:var(--card);border:1px solid #B8C4CC;border-radius:10px;padding:.9rem 1.1rem 1.1rem;margin:1rem 0}
+h2{color:var(--navy);margin:.2rem 0 .6rem;font-size:1.3rem}
+h3{color:var(--teal);margin:.8rem 0 .4rem;font-size:1.08rem}
+p{margin:.4rem 0}
+button,select,input[type=number],input[type=range]{font:inherit}
+button{min-height:44px;padding:.4rem .9rem;border-radius:8px;border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#fff;color:var(--navy)}
+button.warn{background:#fff;color:var(--crimson);border-color:var(--crimson)}
+button:hover{filter:brightness(1.1)}
+button:disabled{background:#E0E4E8;border-color:#5B6B73;color:#3E4C54;cursor:not-allowed;filter:none}
+select,input[type=number]{min-height:44px;padding:.3rem .5rem;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--slate)}
+input[type=range]{min-height:44px;accent-color:var(--navy);width:min(100%,320px)}
+input[type=radio],input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--navy);vertical-align:middle}
+:focus-visible{outline:3px solid #9A5B00;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+header.site :focus-visible{outline-color:#FFD180;box-shadow:0 0 0 3px #1F4E79}
+.controls{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:.2rem}
+.field label,legend{font-weight:700}
+fieldset{border:2px solid #B8C4CC;border-radius:8px;padding:.3rem .8rem .5rem;margin:0}
+fieldset label{margin-right:.8rem;display:inline-block;padding:.25rem 0}
+.btnrow{display:flex;flex-wrap:wrap;gap:.5rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin:.5rem 0}
+.stat{border:2px solid #B8C4CC;border-radius:8px;padding:.5rem .7rem;background:#F8FBFD}
+.stat .k{display:block;font-size:.92rem}
+.stat .v{display:block;font-size:1.35rem;font-weight:800;color:var(--navy)}
+.stat.emph{border-color:var(--teal);border-width:3px}
+.stat.emph .v{color:var(--teal)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.note{border-left:6px solid var(--amber);background:#FFF8EE;padding:.5rem .8rem;margin:.6rem 0}
+.live{border-left:6px solid var(--teal);background:#F1FAF8;padding:.5rem .8rem;margin:.6rem 0;min-height:2.4rem}
+.live::before{content:"Status: ";font-weight:700}
+.tablewrap{overflow-x:auto;margin:.5rem 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:700;color:var(--navy);margin-bottom:.35rem}
+th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;vertical-align:top}
+thead th{background:var(--navy);color:#fff}
+tbody th{background:var(--soft);color:var(--slate)}
+tbody tr:nth-child(even) td{background:#F6F8FA}
+.chart{width:100%;height:auto;display:block;background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;list-style:none;padding:0;margin:.4rem 0;font-size:.95rem}
+.legend li{display:flex;align-items:center;gap:.4rem}
+.sw{display:inline-block;width:34px;height:0;border-top:4px solid var(--navy);vertical-align:middle}
+footer.site{text-align:center;padding:1rem;border-top:2px solid var(--navy);margin-top:1rem;background:#fff}
+details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px;padding:.3rem 0}
+.hit{color:var(--teal);font-weight:700}
+.miss{color:var(--crimson);font-weight:700}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{button,select{border-color:#000}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site">
+  <p class="eyebrow">STAT C1000 · Introduction to Statistics · Modules 5–6 (Probability)</p>
+  <h1>Law of Large Numbers Simulation</h1>
+  <p>Watch short-run streaks swing wildly, then settle toward the true probability as the number of trials grows.</p>
+  <nav aria-label="Simulation navigation"><a href="index.html">← All STAT C1000 simulations</a></nav>
+</header>
+<main id="main">
+  <section class="card" aria-labelledby="how-h">
+    <h2 id="how-h">How to use this simulation</h2>
+    <ol>
+      <li>Choose an experiment: a fair coin, a biased coin, or a fair six-sided die.</li>
+      <li>Use <strong>Flip 1</strong>, <strong>Flip 10</strong>, <strong>Flip 100</strong>, or <strong>Flip 1,000</strong> to add trials. Try a few single flips first and notice how the running proportion jumps around.</li>
+      <li>Keep adding trials. The running proportion (solid navy line with circle markers) gets closer to the true probability (amber dashed line).</li>
+      <li><strong>Step</strong> adds one trial. <strong>Pause</strong> and <strong>Resume</strong> control the animation, and <strong>Speed</strong> sets how fast trials appear.</li>
+    </ol>
+    <p class="note"><strong>Key idea:</strong> The law of large numbers says that as the number of trials grows, the running proportion of successes gets closer and closer to the true probability. It does <em>not</em> say that later outcomes “even out” a streak. A coin has no memory.</p>
+  </section>
+
+  <section class="card" aria-labelledby="ctl-h">
+    <h2 id="ctl-h">Controls</h2>
+    <div class="controls">
+      <fieldset>
+        <legend>Experiment</legend>
+        <label><input type="radio" name="exp" value="fair" checked> Fair coin (p = 0.5), success = Heads</label>
+        <label><input type="radio" name="exp" value="biased"> Biased coin (p = 0.3), success = Heads</label>
+        <label><input type="radio" name="exp" value="die"> Fair 6-sided die, success = rolling a 6 (p = 1/6)</label>
+      </fieldset>
+    </div>
+    <div class="controls" style="margin-top:.7rem">
+      <div class="btnrow" role="group" aria-label="Add trials">
+        <button type="button" id="flip1">Flip 1</button>
+        <button type="button" id="flip10">Flip 10</button>
+        <button type="button" id="flip100">Flip 100</button>
+        <button type="button" id="flip1000">Flip 1,000</button>
+      </div>
+      <div class="field">
+        <label for="speed">Speed</label>
+        <select id="speed"><option value="slow">Slow</option><option value="medium" selected>Medium</option><option value="fast">Fast</option><option value="instant">Instant</option></select>
+      </div>
+      <div class="btnrow" role="group" aria-label="Animation controls">
+        <button type="button" class="secondary" id="pauseBtn" aria-pressed="false">Pause</button>
+        <button type="button" class="secondary" id="stepBtn">Step</button>
+        <button type="button" class="warn" id="resetBtn">Reset</button>
+      </div>
+      <div class="field">
+        <label for="scale"><input type="checkbox" id="scale"> Use a logarithmic trial axis (spreads out the early trials)</label>
+      </div>
+    </div>
+    <p id="live" class="live" aria-live="polite">No trials yet. Choose an experiment and add some trials.</p>
+  </section>
+
+  <section class="card" aria-labelledby="res-h">
+    <h2 id="res-h">Results</h2>
+    <div class="stats" aria-label="Current results">
+      <div class="stat"><span class="k">Total trials</span><span class="v" id="sN">0</span></div>
+      <div class="stat"><span class="k">Successes</span><span class="v" id="sX">0</span></div>
+      <div class="stat emph"><span class="k">Running proportion</span><span class="v" id="sP">—</span></div>
+      <div class="stat"><span class="k">True probability p</span><span class="v" id="sTrue">0.500</span></div>
+      <div class="stat"><span class="k">Distance from p</span><span class="v" id="sDiff">—</span></div>
+      <div class="stat"><span class="k">Current streak</span><span class="v" id="sStreak">—</span></div>
+    </div>
+    <h3 id="chart-h">Running proportion of successes</h3>
+    <svg id="chart" class="chart" viewBox="0 0 820 400" role="img" aria-labelledby="chart-title chart-desc">
+      <title id="chart-title">Running proportion of successes versus number of trials</title>
+      <desc id="chart-desc">No trials yet.</desc>
+    </svg>
+    <ul class="legend" aria-hidden="true">
+      <li><svg width="36" height="12"><line x1="0" y1="6" x2="36" y2="6" stroke="#1F4E79" stroke-width="3"/><circle cx="18" cy="6" r="4" fill="#1F4E79"/></svg> Running proportion (solid line, circles)</li>
+      <li><svg width="36" height="12"><line x1="0" y1="6" x2="36" y2="6" stroke="#9A5B00" stroke-width="3" stroke-dasharray="8 5"/></svg> True probability p (amber dashed line)</li>
+    </ul>
+    <h3>Most recent outcomes</h3>
+    <p id="recent">None yet.</p>
+  </section>
+
+  <section class="card" aria-labelledby="tbl-h">
+    <h2 id="tbl-h">Data summary table</h2>
+    <div class="tablewrap">
+      <table>
+        <caption id="snapCap">Running proportion at selected trial numbers</caption>
+        <thead><tr><th scope="col">After trial</th><th scope="col">Successes so far</th><th scope="col">Running proportion</th><th scope="col">True p</th><th scope="col">Difference (proportion − p)</th></tr></thead>
+        <tbody id="snapBody"><tr><td colspan="5">No trials yet.</td></tr></tbody>
+      </table>
+    </div>
+    <details>
+      <summary>Show the last 20 individual trials</summary>
+      <div class="tablewrap">
+        <table>
+          <caption>Last 20 trials, most recent first</caption>
+          <thead><tr><th scope="col">Trial</th><th scope="col">Outcome</th><th scope="col">Success?</th><th scope="col">Running proportion</th></tr></thead>
+          <tbody id="lastBody"><tr><td colspan="4">No trials yet.</td></tr></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+<footer class="site"><p>© 2027 Christopher A. Frederick. Licensed under CC BY 4.0. Built for STAT C1000.</p></footer>
+
+<script>
+"use strict";
+
+const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SVGNS = "http://www.w3.org/2000/svg";
+const COL = {navy:"#1F4E79",teal:"#00695C",amber:"#9A5B00",crimson:"#B71C1C",slate:"#263238",grid:"#C5D0D6",line:"#5B6B73"};
+const $ = (id) => document.getElementById(id);
+function el(tag, attrs, text){const e=document.createElementNS(SVGNS,tag);for(const k in (attrs||{})) e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}
+// Clears a node's children, but keeps any <title> and <desc> so chart SVGs keep their accessible name and description after every redraw.
+function clear(node){for(const c of Array.from(node.childNodes)){const t=(c.localName||"").toLowerCase();if(c.nodeType===1&&(t==="title"||t==="desc"))continue;node.removeChild(c);}}
+function mean(a){return a.reduce((s,v)=>s+v,0)/a.length;}
+function popSD(a){const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length);}
+function sampSD(a){if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/(a.length-1));}
+function f(x,d){return (x==null||Number.isNaN(x))?"—":Number(x).toFixed(d==null?3:d);}
+function sgn(x,d){if(x==null||Number.isNaN(x))return "—";const v=Number(x).toFixed(d==null?3:d);return (Number(v)>0?"+":"")+v;}
+function randInt(n){return Math.floor(Math.random()*n);}
+function normal(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function binom(n,p){let x=0;for(let i=0;i<n;i++)if(Math.random()<p)x++;return x;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=randInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function announce(msg){const live=$("live");if(!live)return;live.textContent="";setTimeout(()=>{live.textContent=msg;},40);}
+function niceStep(range,target){const raw=range/target;const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;const s=m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10;return s*p;}
+function ticks(lo,hi,target){const st=niceStep(hi-lo,target||6);const out=[];for(let t=Math.ceil(lo/st-1e-9)*st;t<=hi+1e-9;t+=st)out.push(Math.abs(t)<1e-12?0:t);return {st,out};}
+function fmtTick(v,st){const d=st>=1?0:st>=0.1?1:st>=0.01?2:3;return v.toFixed(d);}
+// Generic axis frame. Returns scale functions.
+function frame(svg,W,H,m,xr,yr,opt){
+  opt=opt||{};
+  const X=(x)=>m.l+(x-xr[0])/(xr[1]-xr[0])*(W-m.l-m.r);
+  const Y=(y)=>H-m.b-(y-yr[0])/(yr[1]-yr[0])*(H-m.t-m.b);
+  svg.appendChild(el("line",{x1:m.l,y1:H-m.b,x2:W-m.r,y2:H-m.b,stroke:COL.slate,"stroke-width":1.5}));
+  svg.appendChild(el("line",{x1:m.l,y1:m.t,x2:m.l,y2:H-m.b,stroke:COL.slate,"stroke-width":1.5}));
+  const tx=opt.xticks||ticks(xr[0],xr[1],opt.nxt||7);
+  for(const t of tx.out){const x=X(t);svg.appendChild(el("line",{x1:x,y1:H-m.b,x2:x,y2:H-m.b+5,stroke:COL.slate}));
+    svg.appendChild(el("text",{x:x,y:H-m.b+20,"text-anchor":"middle","font-size":13,fill:COL.slate},opt.xfmt?opt.xfmt(t):fmtTick(t,tx.st)));
+    if(opt.xgrid)svg.appendChild(el("line",{x1:x,y1:m.t,x2:x,y2:H-m.b,stroke:COL.grid,"stroke-width":1}));}
+  const ty=opt.yticks||ticks(yr[0],yr[1],opt.nyt||5);
+  for(const t of ty.out){const y=Y(t);svg.appendChild(el("line",{x1:m.l-5,y1:y,x2:m.l,y2:y,stroke:COL.slate}));
+    svg.appendChild(el("text",{x:m.l-8,y:y+4,"text-anchor":"end","font-size":13,fill:COL.slate},opt.yfmt?opt.yfmt(t):fmtTick(t,ty.st)));
+    svg.appendChild(el("line",{x1:m.l,y1:y,x2:W-m.r,y2:y,stroke:COL.grid,"stroke-width":1}));}
+  if(opt.xlab)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:H-6,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},opt.xlab));
+  if(opt.ylab)svg.appendChild(el("text",{transform:"rotate(-90 16 "+((m.t+H-m.b)/2)+")",x:16,y:(m.t+H-m.b)/2,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},opt.ylab));
+  if(opt.title)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:m.t-10,"text-anchor":"middle","font-size":15,"font-weight":700,fill:COL.navy},opt.title));
+  return {X,Y};
+}
+function setDesc(id,text){const d=$(id);if(d)d.textContent=text;}
+function fillTable(tbody,rows){clear(tbody);for(const r of rows){const tr=document.createElement("tr");r.forEach((c,i)=>{const cell=document.createElement(i===0&&r.headerFirst?"th":"td");if(i===0&&r.headerFirst)cell.setAttribute("scope","row");cell.textContent=c;tr.appendChild(cell);});tbody.appendChild(tr);}}
+// Animation runner shared by all simulations.
+class Runner{
+  constructor(delays){this.delays=delays;this.speed=REDUCED?"instant":"medium";this.paused=false;this.queue=[];this.timer=null;this.onIdle=null;this.override=null;}
+  get busy(){return this.queue.length>0||this.timer!=null;}
+  delay(){const s=this.override||this.speed;return s==="instant"?0:this.delays[s];}
+  clear(){this.queue=[];this.override=null;if(this.timer){clearTimeout(this.timer);this.timer=null;}}
+  pause(){this.paused=true;if(this.timer){clearTimeout(this.timer);this.timer=null;}this.sync();}
+  resume(){this.paused=false;this.sync();this.pump();}
+  stepOnce(){this.pause();if(this.queue.length){const fn=this.queue.shift();fn();}if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();}this.sync();}
+  pump(){
+    if(this.paused)return;
+    if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();this.sync();return;}
+    const d=this.delay();
+    if(d===0){let guard=0;while(this.queue.length&&!this.paused&&guard++<200000){const fn=this.queue.shift();fn();}
+      if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();}this.sync();return;}
+    this.timer=setTimeout(()=>{this.timer=null;if(this.paused)return;const fn=this.queue.shift();if(fn)fn();this.pump();},d);
+  }
+  start(){this.paused=false;this.sync();this.pump();}
+  sync(){const b=$("pauseBtn");if(!b)return;b.textContent=this.paused?"Resume":"Pause";b.setAttribute("aria-pressed",this.paused?"true":"false");}
+}
+function wireRunner(R,onStepIdle,onReset){
+  const sp=$("speed");if(REDUCED)sp.value="instant";R.speed=sp.value;
+  sp.addEventListener("change",()=>{R.speed=sp.value;});
+  $("pauseBtn").addEventListener("click",()=>{if(R.paused){R.resume();announce("Resumed.");}else{R.pause();announce("Paused.");}});
+  $("stepBtn").addEventListener("click",()=>{if(R.queue.length){R.stepOnce();if(!R.queue.length)announce(($("live").textContent||""));}else if(onStepIdle){onStepIdle();}});
+  $("resetBtn").addEventListener("click",onReset);
+  R.sync();
+}
+
+
+const EXPS = {
+  fair:{p:0.5,verb:"Flip",noun:"flip",label:"Fair coin",succ:"Heads",fail:"Tails",out:()=>Math.random()<0.5?1:0,name:(s)=>s?"Heads":"Tails"},
+  biased:{p:0.3,verb:"Flip",noun:"flip",label:"Biased coin",succ:"Heads",fail:"Tails",out:()=>Math.random()<0.3?1:0,name:(s)=>s?"Heads":"Tails"},
+  die:{p:1/6,verb:"Roll",noun:"roll",label:"Fair die",succ:"6",fail:"not 6",out:()=>randInt(6)+1,name:(v)=>String(v),isSucc:(v)=>v===6}
+};
+let expKey="fair", outcomes=[], succ=[], props=[], streakLen=0, streakSucc=null;
+const R = new Runner({slow:600,medium:220,fast:50});
+const E=()=>EXPS[expKey];
+function addOne(){
+  const e=E();const v=e.out();const s=e.isSucc?e.isSucc(v):(v===1);
+  outcomes.push(v);succ.push(s);
+  const prev=succ.length>1?props[props.length-1]*(succ.length-1):0;
+  props.push((prev+(s?1:0))/succ.length);
+  if(streakSucc===s)streakLen++;else{streakSucc=s;streakLen=1;}
+}
+function addTrials(k,label){
+  if(R.busy){announce("Please wait for the current trials to finish, or press Pause and Reset.");return;}
+  const before=succ.length;
+  for(let i=0;i<k;i++){R.queue.push(()=>{addOne();render(false);});}
+  R.queue.push(()=>{render(true);const n=succ.length;announce((label||"Added trials")+". After "+n+" trials: "+succCount()+" successes, running proportion "+f(props[n-1])+", true p "+f(E().p)+". Current streak: "+streakText()+".");});
+  R.start();
+}
+function succCount(){return succ.reduce((a,b)=>a+(b?1:0),0);}
+function streakText(){if(!succ.length)return "none";const e=E();return streakLen+" "+(streakSucc?"success"+(streakLen>1?"es":"")+" ("+e.succ+")":"non-success"+(streakLen>1?"es":"")+" ("+e.fail+")")+" in a row";}
+function render(final){
+  const e=E(),n=succ.length,x=succCount();
+  $("sN").textContent=n;$("sX").textContent=x;$("sTrue").textContent=f(e.p);
+  $("sP").textContent=n?f(props[n-1]):"—";
+  $("sDiff").textContent=n?sgn(props[n-1]-e.p):"—";
+  $("sStreak").textContent=n?streakLen+" × "+(streakSucc?e.succ:e.fail):"—";
+  drawChart();
+  if(!final&&n>0&&R.delay()>150){/* light updates during animation */}
+  if(final||!R.busy){renderTables();}
+  const last=outcomes.slice(-25).map(v=>e.name(v));
+  $("recent").textContent=last.length?last.join(", ")+(n>25?"  (showing the last 25 of "+n+")":""):"None yet.";
+}
+function renderTables(){
+  const e=E(),n=succ.length;
+  const marks=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000].filter(m=>m<=n);
+  if(n&&marks[marks.length-1]!==n)marks.push(n);
+  const rows=marks.map(m=>{let x=0;for(let i=0;i<m;i++)if(succ[i])x++;const r={0:String(m),headerFirst:true};return Object.assign([String(m),String(x),f(props[m-1]),f(e.p),sgn(props[m-1]-e.p)],{headerFirst:true});});
+  if(rows.length)fillTable($("snapBody"),rows);else $("snapBody").innerHTML='<tr><td colspan="5">No trials yet.</td></tr>';
+  const lr=[];for(let i=n-1;i>=Math.max(0,n-20);i--)lr.push(Object.assign([String(i+1),e.name(outcomes[i]),succ[i]?"Yes ✓":"No –",f(props[i])],{headerFirst:true}));
+  if(lr.length)fillTable($("lastBody"),lr);else $("lastBody").innerHTML='<tr><td colspan="4">No trials yet.</td></tr>';
+}
+function drawChart(){
+  const svg=$("chart");clear(svg);const e=E();const n=succ.length;
+  const W=820,H=400,m={l:64,r:90,t:34,b:56};
+  const logS=$("scale").checked;
+  const nMax=Math.max(10,n);
+  const xr=logS?[1,Math.max(10,n)]:[0,nMax];
+  const tx=logS?(()=>{const o=[];for(let v=1;v<=xr[1];v*=10){o.push(v);if(2*v<=xr[1])o.push(2*v);if(5*v<=xr[1])o.push(5*v);}return {st:1,out:o.sort((a,b)=>a-b)};})():null;
+  const {X,Y}=frame(svg,W,H,m,xr,[0,1],{xlab:logS?"Trial number (log scale)":"Trial number",ylab:"Running proportion",nxt:8,yticks:{st:0.1,out:[0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1]},xticks:tx||undefined,xfmt:logS?(t)=>String(t):undefined});
+  const px=(i)=>logS?m.l+(Math.log10(i)-Math.log10(xr[0]))/(Math.log10(xr[1])-Math.log10(xr[0]))*(W-m.l-m.r):X(i);
+  // true p dashed line
+  svg.appendChild(el("line",{x1:m.l,y1:Y(e.p),x2:W-m.r,y2:Y(e.p),stroke:COL.amber,"stroke-width":3,"stroke-dasharray":"9 6"}));
+  svg.appendChild(el("text",{x:W-m.r+6,y:Y(e.p)+5,"font-size":14,"font-weight":700,fill:COL.amber},"p = "+f(e.p)));
+  if(n){
+    const step=Math.max(1,Math.floor(n/1500));
+    let d="";for(let i=0;i<n;i+=step){d+=(d?"L":"M")+px(i+1).toFixed(1)+" "+Y(props[i]).toFixed(1);}
+    d+="L"+px(n).toFixed(1)+" "+Y(props[n-1]).toFixed(1);
+    svg.appendChild(el("path",{d:d,fill:"none",stroke:COL.navy,"stroke-width":2.5}));
+    if(n<=60){for(let i=0;i<n;i++)svg.appendChild(el("circle",{cx:px(i+1),cy:Y(props[i]),r:4,fill:"#fff",stroke:COL.navy,"stroke-width":2.5}));}
+    svg.appendChild(el("circle",{cx:px(n),cy:Y(props[n-1]),r:6,fill:COL.navy}));
+  } else {
+    svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:Y(0.8),"text-anchor":"middle","font-size":16,fill:COL.slate},"Add trials to see the running proportion."));
+  }
+  setDesc("chart-desc",n?n+" trials so far. The running proportion is "+f(props[n-1])+". The true probability is "+f(e.p)+". The difference is "+sgn(props[n-1]-e.p)+".":"No trials yet.");
+}
+function setExp(k){
+  expKey=k;R.clear();R.paused=false;outcomes=[];succ=[];props=[];streakLen=0;streakSucc=null;
+  const e=E();
+  ["flip1","flip10","flip100","flip1000"].forEach((id,i)=>{$(id).textContent=e.verb+" "+[1,10,100,"1,000"][i];});
+  render(true);R.sync();
+  announce(e.label+" selected. "+(k==="die"?"Success means rolling a 6, p = 1/6 ≈ 0.167.":"Success means Heads, p = "+e.p+".")+" All trials cleared.");
+}
+$("flip1").addEventListener("click",()=>addTrials(1,"Added 1 trial"));
+$("flip10").addEventListener("click",()=>addTrials(10,"Added 10 trials"));
+$("flip100").addEventListener("click",()=>addTrials(100,"Added 100 trials"));
+$("flip1000").addEventListener("click",()=>addTrials(1000,"Added 1,000 trials"));
+$("scale").addEventListener("change",()=>drawChart());
+document.querySelectorAll('input[name="exp"]').forEach(r=>r.addEventListener("change",()=>{if(r.checked)setExp(r.value);}));
+wireRunner(R,()=>addTrials(1,"Step: added 1 trial"),()=>{R.clear();R.paused=false;outcomes=[];succ=[];props=[];streakLen=0;streakSucc=null;render(true);R.sync();announce("Reset. All trials cleared.");});
+R.onIdle=()=>{renderTables();};
+render(true);
+
+</script>
+</body>
+</html>

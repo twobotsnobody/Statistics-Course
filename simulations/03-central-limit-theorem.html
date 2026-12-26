@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central Limit Theorem · STAT C1000 Simulation</title>
+<style>
+:root{--navy:#1F4E79;--teal:#00695C;--amber:#9A5B00;--crimson:#B71C1C;--slate:#263238;--line:#5B6B73;--bg:#F4F7FA;--card:#fff;--soft:#E8EEF4}
+*{box-sizing:border-box}
+html{font-size:100%}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--slate);background:var(--bg);line-height:1.5}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:.6rem 1rem;z-index:20;font-weight:700}
+.skip:focus{left:.5rem;top:.5rem}
+header.site{background:var(--navy);color:#fff;padding:1rem 1.25rem 1.1rem}
+header.site a{color:#fff}
+header.site h1{margin:.15rem 0 .3rem;font-size:1.7rem;line-height:1.25}
+header.site p{margin:.2rem 0}
+.eyebrow{font-weight:700;letter-spacing:.02em}
+main{max-width:1150px;margin:0 auto;padding:.5rem 1rem 1rem}
+section.card{background:var(--card);border:1px solid #B8C4CC;border-radius:10px;padding:.9rem 1.1rem 1.1rem;margin:1rem 0}
+h2{color:var(--navy);margin:.2rem 0 .6rem;font-size:1.3rem}
+h3{color:var(--teal);margin:.8rem 0 .4rem;font-size:1.08rem}
+p{margin:.4rem 0}
+button,select,input[type=number],input[type=range]{font:inherit}
+button{min-height:44px;padding:.4rem .9rem;border-radius:8px;border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#fff;color:var(--navy)}
+button.warn{background:#fff;color:var(--crimson);border-color:var(--crimson)}
+button:hover{filter:brightness(1.1)}
+button:disabled{background:#E0E4E8;border-color:#5B6B73;color:#3E4C54;cursor:not-allowed;filter:none}
+select,input[type=number]{min-height:44px;padding:.3rem .5rem;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--slate)}
+input[type=range]{min-height:44px;accent-color:var(--navy);width:min(100%,320px)}
+input[type=radio],input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--navy);vertical-align:middle}
+:focus-visible{outline:3px solid #9A5B00;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+header.site :focus-visible{outline-color:#FFD180;box-shadow:0 0 0 3px #1F4E79}
+.controls{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:.2rem}
+.field label,legend{font-weight:700}
+fieldset{border:2px solid #B8C4CC;border-radius:8px;padding:.3rem .8rem .5rem;margin:0}
+fieldset label{margin-right:.8rem;display:inline-block;padding:.25rem 0}
+.btnrow{display:flex;flex-wrap:wrap;gap:.5rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin:.5rem 0}
+.stat{border:2px solid #B8C4CC;border-radius:8px;padding:.5rem .7rem;background:#F8FBFD}
+.stat .k{display:block;font-size:.92rem}
+.stat .v{display:block;font-size:1.35rem;font-weight:800;color:var(--navy)}
+.stat.emph{border-color:var(--teal);border-width:3px}
+.stat.emph .v{color:var(--teal)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.note{border-left:6px solid var(--amber);background:#FFF8EE;padding:.5rem .8rem;margin:.6rem 0}
+.live{border-left:6px solid var(--teal);background:#F1FAF8;padding:.5rem .8rem;margin:.6rem 0;min-height:2.4rem}
+.live::before{content:"Status: ";font-weight:700}
+.tablewrap{overflow-x:auto;margin:.5rem 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:700;color:var(--navy);margin-bottom:.35rem}
+th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;vertical-align:top}
+thead th{background:var(--navy);color:#fff}
+tbody th{background:var(--soft);color:var(--slate)}
+tbody tr:nth-child(even) td{background:#F6F8FA}
+.chart{width:100%;height:auto;display:block;background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;list-style:none;padding:0;margin:.4rem 0;font-size:.95rem}
+.legend li{display:flex;align-items:center;gap:.4rem}
+.sw{display:inline-block;width:34px;height:0;border-top:4px solid var(--navy);vertical-align:middle}
+footer.site{text-align:center;padding:1rem;border-top:2px solid var(--navy);margin-top:1rem;background:#fff}
+details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px;padding:.3rem 0}
+.hit{color:var(--teal);font-weight:700}
+.miss{color:var(--crimson);font-weight:700}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{button,select{border-color:#000}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site">
+  <p class="eyebrow">STAT C1000 · Introduction to Statistics · Module 10 (Sampling Distributions and the Central Limit Theorem)</p>
+  <h1>Central Limit Theorem and Sampling Distributions</h1>
+  <p>Draw samples from a population, watch each sample mean x̄ drop into the sampling distribution, and see how that distribution becomes normal as n grows, whatever the population looks like.</p>
+  <nav aria-label="Simulation navigation"><a href="index.html">← All STAT C1000 simulations</a></nav>
+</header>
+<main id="main">
+  <section class="card" aria-labelledby="how-h">
+    <h2 id="how-h">How to use this simulation</h2>
+    <ol>
+      <li>Choose a population shape. The top chart shows the population and its exact mean μ and standard deviation σ.</li>
+      <li>Choose a sample size n.</li>
+      <li>Press <strong>Draw 1 Sample (Animate)</strong>. The n sampled values appear as teal triangles on the population, and then their mean x̄ (a navy circle marked x̄) drops into the <strong>sampling distribution of x̄</strong> below.</li>
+      <li>Press <strong>Draw 100</strong> or <strong>Draw 1,000</strong> to build up the sampling distribution. Compare its shape with the normal curve N(μ, σ/√n), and compare the empirical and theoretical values in the table.</li>
+      <li>Repeat with a larger n. Notice that the sampling distribution gets narrower (its SD is σ/√n) and, for skewed or bimodal populations, more normal.</li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="ctl-h">
+    <h2 id="ctl-h">Controls</h2>
+    <div class="controls">
+      <fieldset>
+        <legend>Population shape</legend>
+        <label><input type="radio" name="shape" value="skew" checked> Heavily right-skewed (wait times)</label>
+        <label><input type="radio" name="shape" value="unif"> Uniform</label>
+        <label><input type="radio" name="shape" value="bimo"> Bimodal</label>
+      </fieldset>
+      <fieldset>
+        <legend>Sample size n</legend>
+        <label><input type="radio" name="n" value="2"> n = 2</label>
+        <label><input type="radio" name="n" value="5"> n = 5</label>
+        <label><input type="radio" name="n" value="15" checked> n = 15</label>
+        <label><input type="radio" name="n" value="30"> n = 30</label>
+        <label><input type="radio" name="n" value="50"> n = 50</label>
+      </fieldset>
+    </div>
+    <div class="controls" style="margin-top:.7rem">
+      <div class="btnrow" role="group" aria-label="Draw samples">
+        <button type="button" id="draw1">Draw 1 Sample (Animate)</button>
+        <button type="button" id="draw10">Draw 10</button>
+        <button type="button" id="draw100">Draw 100</button>
+        <button type="button" id="draw1000">Draw 1,000</button>
+      </div>
+      <div class="field">
+        <label for="speed">Speed</label>
+        <select id="speed"><option value="slow">Slow</option><option value="medium" selected>Medium</option><option value="fast">Fast</option><option value="instant">Instant</option></select>
+      </div>
+      <div class="btnrow" role="group" aria-label="Animation controls">
+        <button type="button" class="secondary" id="pauseBtn" aria-pressed="false">Pause</button>
+        <button type="button" class="secondary" id="stepBtn">Step</button>
+        <button type="button" class="warn" id="resetBtn">Reset</button>
+      </div>
+      <div class="field">
+        <label for="overlay"><input type="checkbox" id="overlay" checked> Show normal curve N(μ, σ/√n) on the sampling distribution</label>
+      </div>
+    </div>
+    <p id="live" class="live" aria-live="polite">No samples drawn yet. Press Draw 1 Sample (Animate).</p>
+  </section>
+
+  <section class="card" aria-labelledby="res-h">
+    <h2 id="res-h">Results</h2>
+    <div class="stats">
+      <div class="stat"><span class="k">Population mean μ</span><span class="v" id="pMu">—</span></div>
+      <div class="stat"><span class="k">Population SD σ</span><span class="v" id="pSd">—</span></div>
+      <div class="stat"><span class="k">Sample size n</span><span class="v" id="pN">15</span></div>
+      <div class="stat"><span class="k">Samples drawn</span><span class="v" id="pK">0</span></div>
+      <div class="stat emph"><span class="k">Latest sample mean x̄</span><span class="v" id="pLast">—</span></div>
+      <div class="stat"><span class="k">Latest sample values</span><span class="v" id="pVals" style="font-size:.95rem">—</span></div>
+    </div>
+    <h3 id="popH">Population distribution</h3>
+    <svg id="popChart" class="chart" viewBox="0 0 820 300" role="img" aria-labelledby="pop-title pop-desc">
+      <title id="pop-title">Population distribution with the latest sample</title>
+      <desc id="pop-desc">Population distribution.</desc>
+    </svg>
+    <h3 id="sampH">Sampling distribution of the sample mean x̄</h3>
+    <svg id="sampChart" class="chart" viewBox="0 0 820 320" role="img" aria-labelledby="samp-title samp-desc">
+      <title id="samp-title">Sampling distribution of x̄</title>
+      <desc id="samp-desc">No samples drawn yet.</desc>
+    </svg>
+    <ul class="legend" aria-hidden="true">
+      <li><svg width="22" height="18"><path d="M11 16 L19 3 L3 3 Z" fill="#00695C" stroke="#263238"/></svg> Sampled values (teal triangles, population chart)</li>
+      <li><svg width="22" height="18"><circle cx="11" cy="9" r="7" fill="#1F4E79"/><text x="11" y="12" font-size="7" fill="#fff" text-anchor="middle">x̄</text></svg> Sample mean x̄ (navy circle)</li>
+      <li><svg width="36" height="12"><line x1="18" y1="0" x2="18" y2="12" stroke="#B71C1C" stroke-width="3" stroke-dasharray="7 4"/></svg> Population mean μ (crimson dashed line)</li>
+      <li><svg width="36" height="12"><line x1="0" y1="6" x2="36" y2="6" stroke="#9A5B00" stroke-width="3"/></svg> Normal curve N(μ, σ/√n) (amber solid curve)</li>
+      <li><svg width="22" height="14"><rect x="1" y="1" width="20" height="12" fill="#DCE8F3" stroke="#1F4E79"/></svg> Earlier sample means (bars)</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="tbl-h">
+    <h2 id="tbl-h">Data summary table</h2>
+    <div class="tablewrap">
+      <table>
+        <caption>Empirical results from the simulation compared with the theoretical values from the Central Limit Theorem</caption>
+        <thead><tr><th scope="col">Quantity</th><th scope="col">Empirical (from samples drawn)</th><th scope="col">Theoretical</th><th scope="col">Difference</th></tr></thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+    <details>
+      <summary>Show the frequency table of the sampling distribution</summary>
+      <div class="tablewrap">
+        <table>
+          <caption id="freqCap">Sample means x̄ grouped into intervals (the bars in the lower chart)</caption>
+          <thead><tr><th scope="col">Interval of x̄</th><th scope="col">Number of samples</th><th scope="col">Proportion of samples</th></tr></thead>
+          <tbody id="freqBody"><tr><td colspan="3">No samples drawn yet.</td></tr></tbody>
+        </table>
+      </div>
+    </details>
+    <details>
+      <summary>Show the last 15 samples</summary>
+      <div class="tablewrap">
+        <table>
+          <caption>Last 15 samples, most recent first</caption>
+          <thead><tr><th scope="col">Sample</th><th scope="col">Sampled values</th><th scope="col">Sample mean x̄</th></tr></thead>
+          <tbody id="lastBody"><tr><td colspan="3">No samples drawn yet.</td></tr></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+<footer class="site"><p>© 2027 Christopher A. Frederick. Licensed under CC BY 4.0. Built for STAT C1000.</p></footer>
+
+<script>
+"use strict";
+
+const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SVGNS = "http://www.w3.org/2000/svg";
+const COL = {navy:"#1F4E79",teal:"#00695C",amber:"#9A5B00",crimson:"#B71C1C",slate:"#263238",grid:"#C5D0D6",line:"#5B6B73"};
+const $ = (id) => document.getElementById(id);
+function el(tag, attrs, text){const e=document.createElementNS(SVGNS,tag);for(const k in (attrs||{})) e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}
+// Clears a node's children, but keeps any <title> and <desc> so chart SVGs keep their accessible name and description after every redraw.
+function clear(node){for(const c of Array.from(node.childNodes)){const t=(c.localName||"").toLowerCase();if(c.nodeType===1&&(t==="title"||t==="desc"))continue;node.removeChild(c);}}
+function mean(a){return a.reduce((s,v)=>s+v,0)/a.length;}
+function popSD(a){const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length);}
+function sampSD(a){if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/(a.length-1));}
+function f(x,d){return (x==null||Number.isNaN(x))?"—":Number(x).toFixed(d==null?3:d);}
+function sgn(x,d){if(x==null||Number.isNaN(x))return "—";const v=Number(x).toFixed(d==null?3:d);return (Number(v)>0?"+":"")+v;}
+function randInt(n){return Math.floor(Math.random()*n);}
+function normal(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function binom(n,p){let x=0;for(let i=0;i<n;i++)if(Math.random()<p)x++;return x;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=randInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function announce(msg){const live=$("live");if(!live)return;live.textContent="";setTimeout(()=>{live.textContent=msg;},40);}
+function niceStep(range,target){const raw=range/target;const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;const s=m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10;return s*p;}
+function ticks(lo,hi,target){const st=niceStep(hi-lo,target||6);const out=[];for(let t=Math.ceil(lo/st-1e-9)*st;t<=hi+1e-9;t+=st)out.push(Math.abs(t)<1e-12?0:t);return {st,out};}
+function fmtTick(v,st){const d=st>=1?0:st>=0.1?1:st>=0.01?2:3;return v.toFixed(d);}
+// Generic axis frame. Returns scale functions.
+function frame(svg,W,H,m,xr,yr,opt){
+  opt=opt||{};
+  const X=(x)=>m.l+(x-xr[0])/(xr[1]-xr[0])*(W-m.l-m.r);
+  const Y=(y)=>H-m.b-(y-yr[0])/(yr[1]-yr[0])*(H-m.t-m.b);
+  svg.appendChild(el("line",{x1:m.l,y1:H-m.b,x2:W-m.r,y2:H-m.b,stroke:COL.slate,"stroke-width":1.5}));
+  svg.appendChild(el("line",{x1:m.l,y1:m.t,x2:m.l,y2:H-m.b,stroke:COL.slate,"stroke-width":1.5}));
+  const tx=opt.xticks||ticks(xr[0],xr[1],opt.nxt||7);
+  for(const t of tx.out){const x=X(t);svg.appendChild(el("line",{x1:x,y1:H-m.b,x2:x,y2:H-m.b+5,stroke:COL.slate}));
+    svg.appendChild(el("text",{x:x,y:H-m.b+20,"text-anchor":"middle","font-size":13,fill:COL.slate},opt.xfmt?opt.xfmt(t):fmtTick(t,tx.st)));
+    if(opt.xgrid)svg.appendChild(el("line",{x1:x,y1:m.t,x2:x,y2:H-m.b,stroke:COL.grid,"stroke-width":1}));}
+  const ty=opt.yticks||ticks(yr[0],yr[1],opt.nyt||5);
+  for(const t of ty.out){const y=Y(t);svg.appendChild(el("line",{x1:m.l-5,y1:y,x2:m.l,y2:y,stroke:COL.slate}));
+    svg.appendChild(el("text",{x:m.l-8,y:y+4,"text-anchor":"end","font-size":13,fill:COL.slate},opt.yfmt?opt.yfmt(t):fmtTick(t,ty.st)));
+    svg.appendChild(el("line",{x1:m.l,y1:y,x2:W-m.r,y2:y,stroke:COL.grid,"stroke-width":1}));}
+  if(opt.xlab)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:H-6,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},opt.xlab));
+  if(opt.ylab)svg.appendChild(el("text",{transform:"rotate(-90 16 "+((m.t+H-m.b)/2)+")",x:16,y:(m.t+H-m.b)/2,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},opt.ylab));
+  if(opt.title)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:m.t-10,"text-anchor":"middle","font-size":15,"font-weight":700,fill:COL.navy},opt.title));
+  return {X,Y};
+}
+function setDesc(id,text){const d=$(id);if(d)d.textContent=text;}
+function fillTable(tbody,rows){clear(tbody);for(const r of rows){const tr=document.createElement("tr");r.forEach((c,i)=>{const cell=document.createElement(i===0&&r.headerFirst?"th":"td");if(i===0&&r.headerFirst)cell.setAttribute("scope","row");cell.textContent=c;tr.appendChild(cell);});tbody.appendChild(tr);}}
+// Animation runner shared by all simulations.
+class Runner{
+  constructor(delays){this.delays=delays;this.speed=REDUCED?"instant":"medium";this.paused=false;this.queue=[];this.timer=null;this.onIdle=null;this.override=null;}
+  get busy(){return this.queue.length>0||this.timer!=null;}
+  delay(){const s=this.override||this.speed;return s==="instant"?0:this.delays[s];}
+  clear(){this.queue=[];this.override=null;if(this.timer){clearTimeout(this.timer);this.timer=null;}}
+  pause(){this.paused=true;if(this.timer){clearTimeout(this.timer);this.timer=null;}this.sync();}
+  resume(){this.paused=false;this.sync();this.pump();}
+  stepOnce(){this.pause();if(this.queue.length){const fn=this.queue.shift();fn();}if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();}this.sync();}
+  pump(){
+    if(this.paused)return;
+    if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();this.sync();return;}
+    const d=this.delay();
+    if(d===0){let guard=0;while(this.queue.length&&!this.paused&&guard++<200000){const fn=this.queue.shift();fn();}
+      if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();}this.sync();return;}
+    this.timer=setTimeout(()=>{this.timer=null;if(this.paused)return;const fn=this.queue.shift();if(fn)fn();this.pump();},d);
+  }
+  start(){this.paused=false;this.sync();this.pump();}
+  sync(){const b=$("pauseBtn");if(!b)return;b.textContent=this.paused?"Resume":"Pause";b.setAttribute("aria-pressed",this.paused?"true":"false");}
+}
+function wireRunner(R,onStepIdle,onReset){
+  const sp=$("speed");if(REDUCED)sp.value="instant";R.speed=sp.value;
+  sp.addEventListener("change",()=>{R.speed=sp.value;});
+  $("pauseBtn").addEventListener("click",()=>{if(R.paused){R.resume();announce("Resumed.");}else{R.pause();announce("Paused.");}});
+  $("stepBtn").addEventListener("click",()=>{if(R.queue.length){R.stepOnce();if(!R.queue.length)announce(($("live").textContent||""));}else if(onStepIdle){onStepIdle();}});
+  $("resetBtn").addEventListener("click",onReset);
+  R.sync();
+}
+
+
+// Populations (continuous models), with exact parameters.
+const SHAPES={
+  skew:{label:"Heavily right-skewed wait times (minutes)",mu:10,sigma:10,x:[0,60],
+    draw:()=>-10*Math.log(1-Math.random()),
+    dens:(x)=>x<0?0:Math.exp(-x/10)/10},
+  unif:{label:"Uniform values from 0 to 20",mu:10,sigma:20/Math.sqrt(12),x:[0,20],
+    draw:()=>20*Math.random(),
+    dens:(x)=>(x>=0&&x<=20)?1/20:0},
+  bimo:{label:"Bimodal mixture of two groups",mu:10,sigma:Math.sqrt(27.25),x:[0,20],
+    draw:()=>((Math.random()<0.5?5:15)+1.5*normal()),
+    dens:(x)=>0.5*npdf(x,5,1.5)+0.5*npdf(x,15,1.5)}
+};
+function npdf(x,m,s){return Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));}
+let shape="skew", n=15;
+let means=[];            // all completed sample means
+let samplesLog=[];       // {vals, m}
+let latest=null;         // {vals, m, shown (count of values displayed), phase: "vals"|"drop"|"done", dropT}
+let pendingBatches=0;
+const R=new Runner({slow:450,medium:180,fast:50});
+const S=()=>SHAPES[shape];
+
+function drawSample(){const v=[];for(let i=0;i<n;i++)v.push(S().draw());return v;}
+function queueSample(animate){
+  if(animate){
+    R.queue.push(()=>{const v=drawSample();latest={vals:v,m:mean(v),shown:0,phase:"vals"};render(false);});
+    for(let i=0;i<n;i++)R.queue.push(()=>{latest.shown++;render(false);if(R.delay()>=150)announce("Sample value "+latest.shown+" of "+n+": "+f(latest.vals[latest.shown-1],1)+".");});
+    R.queue.push(()=>{latest.phase="drop";render(false);});
+    R.queue.push(()=>{latest.phase="done";means.push(latest.m);samplesLog.push({vals:latest.vals.slice(),m:latest.m});render(true);
+      announce("Sample "+means.length+" complete: x̄ = "+f(latest.m,2)+". "+means.length+" sample means drawn; empirical mean of x̄ = "+f(mean(means),2)+", theoretical μ = "+f(S().mu,2)+". Empirical SD of x̄ = "+(means.length>1?f(sampSD(means),2):"—")+", theoretical σ/√n = "+f(S().sigma/Math.sqrt(n),2)+".",(pending=false));});
+  } else {
+    R.queue.push(()=>{const v=drawSample();const m=mean(v);means.push(m);samplesLog.push({vals:v,m});});
+  }
+}
+let pending=false;
+function request(count,animateLast){
+  if(R.busy){announce("Still drawing. Press Pause to stop, or wait for it to finish.");return;}
+  for(let j=0;j<count-1;j++)queueSample(false);
+  if(count>1)R.queue.push(()=>{render(false);});
+  queueSample(true);
+  R.queue.push(()=>{ if(count>1){announce("Drew "+count+" samples. "+means.length+" sample means drawn so far; empirical mean of x̄ = "+f(mean(means),2)+" (μ = "+f(S().mu,2)+"); empirical SD of x̄ = "+f(sampSD(means),2)+" (σ/√n = "+f(S().sigma/Math.sqrt(n),2)+").");} render(true);});
+  R.start();
+}
+
+// bin width for sampling distribution
+function binWidth(){const se=S().sigma/Math.sqrt(n);return niceStep(se/2.2,1.2);}
+function render(final){
+  const s=S();
+  $("pMu").textContent=f(s.mu,2);$("pSd").textContent=f(s.sigma,2);$("pN").textContent=n;$("pK").textContent=means.length;
+  $("pLast").textContent=latest?f(latest.m,2):"—";
+  $("pVals").textContent=latest?latest.vals.slice(0,latest.shown).map(v=>f(v,1)).join(", ")+(latest.shown<latest.vals.length?" …":""):"—";
+  drawPop();drawSamp();
+  if(final||!R.busy)tables();
+}
+function drawPop(){
+  const svg=$("popChart");clear(svg);const s=S();const W=820,H=300,m={l:64,r:30,t:36,b:54};
+  const xs=s.x;const N=400;let ymax=0;const pts=[];
+  for(let i=0;i<=N;i++){const x=xs[0]+(xs[1]-xs[0])*i/N;const y=s.dens(x);pts.push([x,y]);ymax=Math.max(ymax,y);}
+  if(shape==="unif")ymax=0.05;
+  const {X,Y}=frame(svg,W,H,m,xs,[0,ymax*1.45],{xlab:"Value (population)",ylab:"Density",title:s.label,nyt:3,yticks:{st:1,out:[]}});
+  let d="M"+X(pts[0][0])+" "+Y(0);for(const [x,y] of pts)d+="L"+X(x).toFixed(1)+" "+Y(y).toFixed(1);d+="L"+X(pts[N][0])+" "+Y(0)+"Z";
+  svg.appendChild(el("path",{d,fill:"#DCE8F3",stroke:COL.navy,"stroke-width":2.5}));
+  svg.appendChild(el("line",{x1:X(s.mu),y1:m.t,x2:X(s.mu),y2:Y(0),stroke:COL.crimson,"stroke-width":3,"stroke-dasharray":"8 5"}));
+  svg.appendChild(el("text",{x:X(s.mu)+6,y:m.t+14,"font-size":14,"font-weight":700,fill:COL.crimson},"μ = "+f(s.mu,2)));
+  // sample dots stacked above axis
+  if(latest&&latest.shown>0){
+    const vals=latest.vals.slice(0,latest.shown);
+    const bw=(xs[1]-xs[0])/70;const stacks={};
+    vals.forEach((v,i)=>{const b=Math.round(v/bw);const k=stacks[b]||0;stacks[b]=k+1;
+      const cx=X(Math.min(xs[1],Math.max(xs[0],v))), cy=Y(0)-9-k*13;
+      svg.appendChild(el("path",{d:"M"+cx+" "+(cy+6)+" L"+(cx+6)+" "+(cy-5)+" L"+(cx-6)+" "+(cy-5)+" Z",fill:COL.teal,stroke:COL.slate,"stroke-width":1}));
+    });
+    if(latest.phase!=="vals"){
+      const cx=X(latest.m), cy=Y(0)-12;
+      svg.appendChild(el("circle",{cx,cy,r:11,fill:COL.navy,stroke:"#fff","stroke-width":2}));
+      svg.appendChild(el("text",{x:cx,y:cy+4,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#fff"},"x̄"));
+      svg.appendChild(el("text",{x:cx,y:cy-15,"text-anchor":"middle","font-size":13,"font-weight":700,fill:COL.navy},"x̄ = "+f(latest.m,2)));
+    }
+  }
+  setDesc("pop-desc",s.label+". Population mean μ = "+f(s.mu,2)+", population SD σ = "+f(s.sigma,2)+"."+(latest?" Latest sample: "+latest.shown+" of "+n+" values shown"+(latest.phase!=="vals"?", sample mean x̄ = "+f(latest.m,2):"")+".":""));
+}
+function drawSamp(){
+  const svg=$("sampChart");clear(svg);const s=S();const W=820,H=320,m={l:64,r:30,t:36,b:54};
+  const se=s.sigma/Math.sqrt(n);
+  const bw=binWidth();
+  let lo=s.mu-4.2*se, hi=s.mu+4.2*se;
+  if(means.length){lo=Math.min(lo,...means)-bw;hi=Math.max(hi,...means)+bw;}
+  lo=Math.floor(lo/bw)*bw;hi=Math.ceil(hi/bw)*bw;
+  const counts={};let maxc=0;
+  means.forEach(v=>{const b=Math.floor((v-lo)/bw+1e-9);counts[b]=(counts[b]||0)+1;maxc=Math.max(maxc,counts[b]);});
+  const total=means.length;
+  // y scale: proportion per bin -> density = proportion/bw
+  const densMax=Math.max(npdf(s.mu,s.mu,se)*1.15, total?maxc/total/bw*1.15:0, 0.01);
+  const {X,Y}=frame(svg,W,H,m,[lo,hi],[0,densMax],{xlab:"Sample mean x̄",ylab:"Density",title:"Sampling distribution of x̄ (n = "+n+")",nyt:4,yticks:{st:1,out:[]}});
+  for(const b in counts){const x0=lo+(+b)*bw;const dens=counts[b]/total/bw;
+    svg.appendChild(el("rect",{x:X(x0)+0.5,y:Y(dens),width:Math.max(1,X(x0+bw)-X(x0)-1),height:Y(0)-Y(dens),fill:"#DCE8F3",stroke:COL.navy,"stroke-width":1.2}));
+  }
+  // latest mean being dropped
+  if(latest&&latest.phase==="drop"){
+    const cx=X(latest.m);
+    svg.appendChild(el("circle",{cx,cy:m.t+30,r:11,fill:COL.navy,stroke:"#fff","stroke-width":2}));
+    svg.appendChild(el("text",{x:cx,y:m.t+34,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#fff"},"x̄"));
+    svg.appendChild(el("line",{x1:cx,y1:m.t+42,x2:cx,y2:Y(0)-4,stroke:COL.navy,"stroke-width":2,"stroke-dasharray":"4 4"}));
+    svg.appendChild(el("path",{d:"M"+(cx-6)+" "+(Y(0)-12)+" L"+(cx+6)+" "+(Y(0)-12)+" L"+cx+" "+(Y(0)-3)+" Z",fill:COL.navy}));
+  }
+  if($("overlay").checked){
+    let d="";for(let i=0;i<=200;i++){const x=lo+(hi-lo)*i/200;d+=(i?"L":"M")+X(x).toFixed(1)+" "+Y(npdf(x,s.mu,se)).toFixed(1);}
+    svg.appendChild(el("path",{d,fill:"none",stroke:COL.amber,"stroke-width":3}));
+  }
+  svg.appendChild(el("line",{x1:X(s.mu),y1:m.t,x2:X(s.mu),y2:Y(0),stroke:COL.crimson,"stroke-width":3,"stroke-dasharray":"8 5"}));
+  svg.appendChild(el("text",{x:X(s.mu)+6,y:m.t+14,"font-size":14,"font-weight":700,fill:COL.crimson},"μ = "+f(s.mu,2)));
+  if(!total)svg.appendChild(el("text",{x:W/2,y:H/2,"text-anchor":"middle","font-size":15,fill:COL.slate},"Draw samples to build the sampling distribution of x̄."));
+  setDesc("samp-desc",total?total+" sample means. Empirical mean of x̄ = "+f(mean(means),2)+"; empirical SD of x̄ = "+(total>1?f(sampSD(means),2):"not available")+". Theoretical mean μ = "+f(s.mu,2)+"; theoretical SD σ/√n = "+f(se,2)+".":"No samples drawn yet.");
+  return {lo,bw,counts};
+}
+function tables(){
+  const s=S(),se=s.sigma/Math.sqrt(n),k=means.length;
+  const em=k?mean(means):NaN, es=k>1?sampSD(means):NaN;
+  const rows=[
+    Object.assign(["Mean of the sample means","", "", ""],{headerFirst:true}),
+  ];
+  const r1=["Center: mean of x̄",k?f(em,3):"—",f(s.mu,3)+" (μ)",k?sgn(em-s.mu,3):"—"];r1.headerFirst=true;
+  const r2=["Spread: SD of x̄",k>1?f(es,3):"—",f(se,3)+" (σ/√n = "+f(s.sigma,2)+"/√"+n+")",k>1?sgn(es-se,3):"—"];r2.headerFirst=true;
+  const r3=["Number of samples drawn",String(k),"—","—"];r3.headerFirst=true;
+  fillTable($("cmpBody"),[r1,r2,r3]);
+  if(k){
+    const bw=binWidth();const counts={};
+    means.forEach(v=>{const b=Math.floor(v/bw+1e-9);counts[b]=(counts[b]||0)+1;});
+    const keys=Object.keys(counts).map(Number).sort((a,b)=>a-b);
+    const fr=keys.map(b=>{const r=[f(b*bw,2)+" to "+f((b+1)*bw,2),String(counts[b]),f(counts[b]/k,3)];r.headerFirst=true;return r;});
+    fillTable($("freqBody"),fr);
+    const lr=[];for(let i=k-1;i>=Math.max(0,k-15);i--){const r=[String(i+1),samplesLog[i].vals.map(v=>f(v,1)).join(", "),f(samplesLog[i].m,2)];r.headerFirst=true;lr.push(r);}
+    fillTable($("lastBody"),lr);
+  } else {$("freqBody").innerHTML='<tr><td colspan="3">No samples drawn yet.</td></tr>';$("lastBody").innerHTML='<tr><td colspan="3">No samples drawn yet.</td></tr>';}
+}
+function resetAll(msg){R.clear();R.paused=false;means=[];samplesLog=[];latest=null;render(true);R.sync();if(msg)announce(msg);}
+function changed(){resetAll(null);announce(S().label+" selected, n = "+n+". Previous samples cleared. Theoretical SD of x̄, σ/√n = "+f(S().sigma/Math.sqrt(n),2)+".");}
+document.querySelectorAll('input[name="shape"]').forEach(r=>r.addEventListener("change",()=>{if(r.checked){shape=r.value;changed();}}));
+document.querySelectorAll('input[name="n"]').forEach(r=>r.addEventListener("change",()=>{if(r.checked){n=+r.value;changed();}}));
+$("overlay").addEventListener("change",()=>drawSamp());
+$("draw1").addEventListener("click",()=>request(1,true));
+$("draw10").addEventListener("click",()=>request(10,true));
+$("draw100").addEventListener("click",()=>request(100,true));
+$("draw1000").addEventListener("click",()=>request(1000,true));
+wireRunner(R,()=>{ if(!R.queue.length){request(1,true);R.pause();} R.stepOnce(); },()=>resetAll("Reset. All samples cleared."));
+R.onIdle=()=>{tables();};
+render(true);
+
+</script>
+</body>
+</html>
