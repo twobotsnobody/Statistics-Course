@@ -66,6 +66,27 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{button,select{border-color:#000}body{background:#fff}}
 .simlist{padding-left:1.4rem}.simlist li{margin:.6rem 0 .9rem}.simlist h3{margin:.2rem 0}.simlist a{color:var(--navy);text-underline-offset:3px}.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (min-width:1000px) and (min-height:600px){
+  html,body{height:100%}
+  body{height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:14px;line-height:1.35}
+  header.site{padding:.35rem 1rem}
+  header.site h1{font-size:1.3rem;margin:.1rem 0}
+  header.site p{margin:.1rem 0;font-size:.85rem}
+  main{flex:1;min-height:0;max-width:none;width:100%;padding:.4rem .6rem;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:.45rem}
+  section.card{margin:0;padding:.4rem .8rem;overflow:hidden}
+  section[aria-labelledby="list-h"]{grid-column:1;grid-row:1/3}
+  section[aria-labelledby="over-h"]{grid-column:2;grid-row:1}
+  section[aria-labelledby="acc-h"]{grid-column:2;grid-row:2}
+  h2{font-size:1.05rem;margin:.1rem 0 .3rem}
+  h3{font-size:.95rem;margin:.3rem 0 .05rem}
+  p{margin:.15rem 0}
+  ol,ul{margin:.2rem 0;padding-left:1.3rem}
+  li{margin:.05rem 0}
+  table{font-size:.8rem}
+  th,td{padding:.15rem .35rem}
+  footer.site{padding:.15rem;margin:0;font-size:.75rem}
+  footer.site p{margin:0}
+}
 </style>
 </head>
 <body>
@@ -99,11 +120,11 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
       </li>
       <li>
         <h3><a href="05-randomization-hypothesis-test.html">5. Hypothesis Testing with a Randomization Test</a></h3>
-        <p><strong>Module 13 (Hypothesis Testing).</strong> Simulate the Helper vs. Hinderer study, the Lady Tasting Tea experiment, or a custom test under the null hypothesis to estimate a P-value.</p>
+        <p><strong>Module 13 (Hypothesis Testing).</strong> Simulate the campus shuttle on-time claim, the Lady Tasting Tea experiment, or a custom test under the null hypothesis to estimate a P-value.</p>
       </li>
       <li>
-        <h3><a href="06-correlation-and-outliers.html">6. Correlation by Eye and Influential Outliers</a></h3>
-        <p><strong>Module 11 (Correlation and Regression).</strong> Guess the correlation from scatterplots, then move an outlier and watch r, r², and the regression line change.</p>
+        <h3><a href="06-correlation-and-outliers.html">6. Regression Studio: Residuals, Leverage, and R²</a></h3>
+        <p><strong>Module 11 (Correlation and Regression).</strong> Place and drag points, see the residual squares that least squares minimizes, challenge the line with your own line, compare a vertical outlier with high-leverage points, and see curved patterns where r misleads.</p>
       </li>
     </ol>
   </section>
@@ -119,7 +140,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
           <tr><th scope="row"><a href="03-central-limit-theorem.html">Central Limit Theorem</a></th><td>10</td><td>What does the distribution of sample means look like?</td></tr>
           <tr><th scope="row"><a href="04-confidence-intervals.html">Confidence Interval Capture Rate</a></th><td>12</td><td>What does “95% confident” mean in the long run?</td></tr>
           <tr><th scope="row"><a href="05-randomization-hypothesis-test.html">Randomization Test</a></th><td>13</td><td>How often would chance alone produce a result like the observed one?</td></tr>
-          <tr><th scope="row"><a href="06-correlation-and-outliers.html">Correlation and Outliers</a></th><td>11</td><td>How well can we judge r by eye, and how much can one outlier change it?</td></tr>
+          <tr><th scope="row"><a href="06-correlation-and-outliers.html">Regression Studio: Residuals, Leverage, and R²</a></th><td>11</td><td>What does least squares minimize, which unusual points are influential, and when does r mislead?</td></tr>
         </tbody>
       </table>
     </div>

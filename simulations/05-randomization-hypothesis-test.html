@@ -67,6 +67,100 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
 .miss{color:var(--crimson);font-weight:700}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{button,select{border-color:#000}body{background:#fff}}
+
+/* ===== Classroom board (16:9 projector) layout: controls + all output on one screen ===== */
+.howto summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:28px}
+.howto summary h2{display:inline;font-size:1rem;margin:0}
+@media (min-width:1000px) and (min-height:600px){
+  html,body{height:100%}
+  body{height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:14px;line-height:1.35}
+  header.site{padding:.3rem 1rem .35rem;display:flex;align-items:baseline;gap:.9rem;flex-wrap:nowrap}
+  header.site h1{font-size:1.25rem;margin:0;white-space:nowrap}
+  header.site .eyebrow{font-size:.8rem;white-space:nowrap}
+  header.site .sub{font-size:.85rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header.site nav{margin-left:auto;white-space:nowrap;font-size:.85rem}
+  main{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:.4rem .6rem;display:grid;gap:.45rem}
+  footer.site{padding:.15rem;margin:0;font-size:.75rem}
+  footer.site p{margin:0}
+  section.card{margin:0;padding:.35rem .6rem .45rem;border-radius:8px;min-height:0;overflow:hidden}
+  h2{font-size:1rem;margin:.05rem 0 .25rem}
+  h3{font-size:.92rem;margin:.25rem 0 .15rem}
+  p{margin:.2rem 0}
+  button{min-height:34px;padding:.2rem .6rem;font-size:.9rem}
+  select,input[type=number]{min-height:34px;padding:.15rem .4rem}
+  input[type=range]{min-height:30px}
+  fieldset{padding:.1rem .5rem .25rem}
+  fieldset label{padding:.1rem 0;margin-right:.6rem}
+  .controls{gap:.35rem .6rem}
+  .btnrow{gap:.35rem}
+  .stats{gap:.3rem;margin:.2rem 0;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+  .stat{padding:.15rem .4rem}
+  .stat .k{font-size:.76rem;line-height:1.2}
+  .stat .v{font-size:1.05rem}
+  .note,.live{padding:.25rem .5rem;margin:.25rem 0;font-size:.82rem;min-height:0}
+  table{font-size:.78rem}
+  th,td{padding:.12rem .35rem}
+  caption{font-size:.8rem;margin-bottom:.15rem}
+  .legend{font-size:.76rem;margin:.15rem 0;gap:.1rem .7rem}
+  details summary{min-height:24px;padding:.1rem 0;font-size:.82rem}
+  .howto{position:relative}
+}
+
+@media (min-width:1000px) and (min-height:600px){
+  .board-hide{display:none!important}
+  svg.chart{width:100%;height:100%;min-height:0;flex:1 1 0}
+  header.site .sub{display:none}
+
+  main{grid-template-columns:340px minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr)}
+  #customBox label{white-space:nowrap}
+  .howto{grid-column:1/-1}
+  section[aria-labelledby="ctl-h"]{grid-column:1;grid-row:2;overflow:auto}
+  section[aria-labelledby="ctl-h"] fieldset label{display:block}
+  section[aria-labelledby="res-h"]{grid-column:2;grid-row:2;display:flex;flex-direction:column}
+  section[aria-labelledby="res-h"]>.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #interp{font-size:.8rem}
+  section[aria-labelledby="tbl-h"]{grid-column:3;grid-row:2;display:flex;flex-direction:column}
+  section[aria-labelledby="tbl-h"] .tablewrap{overflow:auto;min-height:0}
+}
+@media (min-width:1000px) and (min-height:600px){
+  #live{font-size:.76rem}
+  #scenText{font-size:.76rem}
+}
+/* Compact the controls column so every scenario stays on one screen with no scrollbar */
+.err:empty{display:none}
+@media (min-width:1000px) and (min-height:600px){.err{margin:.1rem 0}}
+.statusbar{margin:.4rem 1rem}
+@media (min-width:1000px) and (min-height:600px){
+  .statusbar{margin:.1rem .6rem .15rem;padding:.1rem .5rem;font-size:.76rem;line-height:1.3}
+}
+@media (min-width:1000px) and (min-height:600px){
+  section[aria-labelledby="ctl-h"] fieldset label{padding:.02rem 0}
+  section[aria-labelledby="ctl-h"] h2{margin-bottom:.1rem}
+  section[aria-labelledby="ctl-h"] fieldset{padding-bottom:.1rem}
+  section[aria-labelledby="ctl-h"] button,section[aria-labelledby="ctl-h"] select,section[aria-labelledby="ctl-h"] input[type=number]{min-height:30px}
+  .simrow{gap:.25rem .5rem}
+  .simrow{margin-top:.35rem!important;align-items:flex-end}
+  .simrow>.btnrow{gap:.3rem}
+  .simrow button{padding:.2rem .45rem}
+  #scenText{margin:.2rem 0}
+  #live{margin:.2rem 0}
+}
+/* Compact Custom settings so every control stays on one screen */
+#customBox .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem .6rem;align-items:end}
+#customBox .field{min-width:0}
+#customBox input[type=number]{width:100%}
+#customBox select{width:100%;min-width:0}
+#customBox .field.wide{grid-column:1/-1}
+#customBox button{align-self:end}
+#coinBox .controls{gap:.3rem .6rem;align-items:center}
+#coinBox input[type=number]{width:5.5rem}
+@media (min-width:1000px) and (min-height:600px){
+  header.site{flex-wrap:nowrap}
+  header.site h1{white-space:nowrap;font-size:1.12rem}
+  header.site .eyebrow{font-size:.66rem;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  header.site h1{flex:none}
+  header.site nav{flex:none}
+}
 </style>
 </head>
 <body>
@@ -75,27 +169,28 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
 <header class="site">
   <p class="eyebrow">STAT C1000 · Introduction to Statistics · Module 13 (Hypothesis Testing)</p>
   <h1>Hypothesis Testing with a Randomization Test</h1>
-  <p>Assume the null hypothesis is true, simulate the study thousands of times, and see how often chance alone produces a result as extreme as the one that was observed.</p>
+  <p class="sub">Assume the null hypothesis is true, simulate the study thousands of times, and see how often chance alone produces a result as extreme as the one that was observed.</p>
   <nav aria-label="Simulation navigation"><a href="index.html">← All STAT C1000 simulations</a></nav>
 </header>
 <main id="main">
-  <section class="card" aria-labelledby="how-h">
-    <h2 id="how-h">How to use this simulation</h2>
+  <details class="card howto">
+    <summary><h2 id="how-h">How to use this simulation</h2></summary>
     <ol>
       <li>Choose a scenario and read its hypotheses.</li>
       <li>Press <strong>Simulate 1 Null Trial</strong> to watch one repetition of the study <em>assuming H₀ is true</em>. Then use <strong>Simulate 100</strong> or <strong>Simulate 1,000</strong>.</li>
       <li>Each dot in the null distribution is one simulated result. Results at or beyond the observed result are marked in crimson with hatching and ✕ markers.</li>
       <li>The <strong>simulated P-value</strong> is the proportion of simulated trials at or beyond the observed result. A small P-value means the observed result would be rare if H₀ were true, which is evidence against H₀.</li>
     </ol>
-  </section>
+  </details>
 
   <section class="card" aria-labelledby="ctl-h">
     <h2 id="ctl-h">Controls</h2>
     <div class="controls">
       <fieldset>
         <legend>Scenario</legend>
-        <label><input type="radio" name="scen" value="helper" checked> A: Helper vs. Hinderer baby-choice study</label>
+        <label><input type="radio" name="scen" value="helper" checked> A: Campus shuttle on-time claim</label>
         <label><input type="radio" name="scen" value="teaF"> B: Lady Tasting Tea (Fisher's design)</label>
+        <label><input type="radio" name="scen" value="coins"> C: 10 Coin Flips (x tails)</label>
         <label><input type="radio" name="scen" value="custom"> Custom</label>
       </fieldset>
     </div>
@@ -106,18 +201,27 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
         <div class="field"><label for="cN">Number of trials n</label><input type="number" id="cN" min="1" max="500" step="1" value="20"></div>
         <div class="field"><label for="cX">Observed successes x</label><input type="number" id="cX" min="0" max="500" step="1" value="14"></div>
         <div class="field"><label for="cP">Null proportion p₀</label><input type="number" id="cP" min="0.01" max="0.99" step="0.01" value="0.50"></div>
-        <div class="field"><label for="cTail">Alternative hypothesis</label>
-          <select id="cTail"><option value="right">Hₐ: p &gt; p₀ (right-tailed)</option><option value="left">Hₐ: p &lt; p₀ (left-tailed)</option><option value="two">Hₐ: p ≠ p₀ (two-tailed)</option></select></div>
         <button type="button" id="cApply">Apply Custom Settings</button>
+        <div class="field wide"><label for="cTail">Alternative hypothesis</label>
+          <select id="cTail"><option value="right">Hₐ: p &gt; p₀ (right-tailed)</option><option value="left">Hₐ: p &lt; p₀ (left-tailed)</option><option value="two">Hₐ: p ≠ p₀ (two-tailed)</option></select></div>
       </div>
-      <p id="cErr" class="miss" role="alert"></p>
+      <p id="cErr" class="miss err" role="alert"></p>
+    </fieldset>
+    <fieldset id="coinBox" hidden>
+      <legend>10 coin flips: observed tails</legend>
+      <div class="controls">
+        <div class="field"><label for="coinX">Observed tails x (0 to 10)</label><input type="number" id="coinX" min="0" max="10" step="1" value="8"></div>
+        <div class="field"><label for="coinTail">Alternative hypothesis</label>
+          <select id="coinTail"><option value="two">Hₐ: p ≠ 0.50 (two-tailed)</option><option value="right">Hₐ: p &gt; 0.50 (right-tailed)</option><option value="left">Hₐ: p &lt; 0.50 (left-tailed)</option></select></div>
+      </div>
+      <p id="coinErr" class="miss err" role="alert"></p>
     </fieldset>
     <fieldset id="teaBox" hidden>
       <legend>Lady Tasting Tea: observed result</legend>
       <label><input type="radio" name="teaObs" value="8" checked> 8 of 8 cups correctly identified</label>
       <label><input type="radio" name="teaObs" value="6"> 6 of 8 cups correctly identified</label>
     </fieldset>
-    <div class="controls" style="margin-top:.7rem">
+    <div class="controls simrow" style="margin-top:.7rem">
       <div class="btnrow" role="group" aria-label="Simulate null trials">
         <button type="button" id="sim1">Simulate 1 Null Trial</button>
         <button type="button" id="sim10">Simulate 10</button>
@@ -134,7 +238,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
         <button type="button" class="warn" id="resetBtn">Reset</button>
       </div>
     </div>
-    <p id="live" class="live" aria-live="polite">No null trials simulated yet.</p>
   </section>
 
   <section class="card" aria-labelledby="res-h">
@@ -172,6 +275,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
     </div>
   </section>
 </main>
+<p id="live" class="live statusbar" aria-live="polite">No null trials simulated yet.</p>
 <footer class="site"><p>© 2027 Christopher A. Frederick. Licensed under CC BY 4.0. Built for STAT C1000.</p></footer>
 
 <script>
@@ -214,7 +318,7 @@ function frame(svg,W,H,m,xr,yr,opt){
     svg.appendChild(el("line",{x1:m.l,y1:y,x2:W-m.r,y2:y,stroke:COL.grid,"stroke-width":1}));}
   if(opt.xlab)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:H-6,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},opt.xlab));
   if(opt.ylab)svg.appendChild(el("text",{transform:"rotate(-90 16 "+((m.t+H-m.b)/2)+")",x:16,y:(m.t+H-m.b)/2,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},opt.ylab));
-  if(opt.title)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:m.t-10,"text-anchor":"middle","font-size":15,"font-weight":700,fill:COL.navy},opt.title));
+  if(opt.title)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:17,"text-anchor":"middle","font-size":15,"font-weight":700,fill:COL.navy},opt.title));
   return {X,Y};
 }
 function setDesc(id,text){const d=$(id);if(d)d.textContent=text;}
@@ -255,8 +359,9 @@ function binomPmf(n,k,p){return Math.exp(logC(n,k)+k*Math.log(p)+(n-k)*Math.log(
 function teaDraw(){const cups=shuffle([1,1,1,1,0,0,0,0]);let K=0;for(let i=0;i<4;i++)K+=cups[i];return 2*K;}
 const TEA_EXACT={0:1/70,2:16/70,4:36/70,6:16/70,8:1/70};
 const SCEN={
-  helper:{kind:"binom",n:16,x:14,p0:0.5,tail:"right",unit:"infants choosing the helper"},
+  helper:{kind:"binom",n:16,x:14,p0:0.5,tail:"right",unit:"shuttle runs arriving on time"},
   teaF:{kind:"tea",x:8,tail:"right",unit:"cups correctly identified"},
+  coins:{kind:"binom",n:10,x:8,p0:0.5,tail:"two",unit:"tails"},
   custom:{kind:"binom",n:20,x:14,p0:0.5,tail:"right",unit:"successes"}
 };
 let scen="helper";
@@ -285,6 +390,15 @@ function addOne(){const v=simulateOne();trials.push(v);render();
 }
 function request(count,manual){
   if(R.busy){announce("Still simulating. Press Pause, or wait for it to finish.");return;}
+  if(count>=100||R.speed==="instant"||REDUCED){
+    // Batched run: simulate every null trial in memory, then redraw once.
+    R.clear();
+    for(let j=0;j<count;j++)trials.push(simulateOne());
+    render();
+    const t=trials.length,e=trials.filter(extreme).length;
+    announce("Simulated "+count+" null trial"+(count>1?"s":"")+". "+e+" of "+t+" simulated results were "+tailText()+" the observed result. Simulated P-value = "+pStr(e/t)+". "+shortInterp(e/t));
+    return;
+  }
   for(let j=0;j<count;j++)R.queue.push(addOne);
   R.queue.push(()=>{render();const t=trials.length,e=trials.filter(extreme).length;announce("Simulated "+count+" null trial"+(count>1?"s":"")+". "+e+" of "+t+" simulated results were "+tailText()+" the observed result. Simulated P-value = "+pStr(e/t)+". "+shortInterp(e/t));});
   if(manual){R.pause();R.stepOnce();}else R.start();
@@ -315,7 +429,7 @@ function render(){
   } else $("freqBody").innerHTML='<tr><td colspan="4">No null trials simulated yet.</td></tr>';
 }
 function drawChart(){
-  const svg=$("chart");clear(svg);const c=C();const W=820,H=380,m={l:64,r:30,t:40,b:58};
+  const svg=$("chart");clear(svg);const c=C();const W=820,H=380,m={l:64,r:30,t:58,b:58};
   let defs=el("defs");
   defs.innerHTML='<pattern id="hatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F6D5D5"/><line x1="0" y1="0" x2="0" y2="7" stroke="#B71C1C" stroke-width="2.5"/></pattern>';
   svg.appendChild(defs);
@@ -324,7 +438,7 @@ function drawChart(){
   const cnt={};trials.forEach(v=>cnt[v]=(cnt[v]||0)+1);
   const maxc=Math.max(1,...vals.map(v=>cnt[v]||0));
   const useDots=trials.length<=300 && maxc<=40;
-  const xlab=c.kind==="tea"?"Cups correctly identified in a simulated null trial":"Number of successes in a simulated null trial";
+  const xlab=c.kind==="tea"?"Cups correctly identified in a simulated null trial":scen==="coins"?"Number of tails in a simulated null trial":"Number of successes in a simulated null trial";
   if(useDots){
     const {X}=frame(svg,W,H,m,[lo,hi],[0,1],{xlab,yticks:{st:1,out:[]},xticks:{st:1,out:vals},title:"Null distribution ("+trials.length+" simulated trials)"});
     const slot=Math.abs(X(1)-X(0));
@@ -352,21 +466,38 @@ function drawChart(){
 }
 function drawObs(svg,X,m,H){
   const c=C();
-  svg.appendChild(el("line",{x1:X(c.x),y1:m.t-6,x2:X(c.x),y2:H-m.b,stroke:COL.amber,"stroke-width":3,"stroke-dasharray":"8 5"}));
-  svg.appendChild(el("text",{x:X(c.x),y:m.t-12,"text-anchor":"middle","font-size":13,"font-weight":700,fill:COL.amber},"Observed = "+c.x));
+  // The observed label sits on its own row below the chart title, so the two never overlap for any observed value.
+  svg.appendChild(el("line",{x1:X(c.x),y1:m.t-4,x2:X(c.x),y2:H-m.b,stroke:COL.amber,"stroke-width":3,"stroke-dasharray":"8 5"}));
+  const lab=el("text",{x:X(c.x),y:m.t-9,"text-anchor":"middle","font-size":13,"font-weight":700,fill:COL.amber},"Observed = "+c.x);
+  svg.appendChild(lab);
+  const W=820, bb=lab.getBBox();
+  if(bb.x<4)lab.setAttribute("x",String(X(c.x)+(4-bb.x)));
+  else if(bb.x+bb.width>W-4)lab.setAttribute("x",String(X(c.x)+(W-4-(bb.x+bb.width))));
 }
 function describeScenario(){
   const box=$("scenText");
-  if(scen==="helper")box.innerHTML="<strong>Scenario A: Helper vs. Hinderer (Hamlin, Wynn &amp; Bloom, 2007).</strong> After watching a puppet show, 16 infants were offered a choice between a “helper” toy and a “hinderer” toy, and 14 of the 16 chose the helper. If infants had no preference, each infant would choose the helper with probability 0.50. <strong>H₀: p = 0.50</strong> (no preference). <strong>Hₐ: p &gt; 0.50</strong> (infants prefer the helper). Each null trial simulates 16 infants who each choose the helper with probability 0.50, like 16 coin flips.";
-  else if(scen==="teaF")box.innerHTML="<strong>Scenario B: Lady Tasting Tea (Fisher).</strong> Eight cups are prepared, 4 with tea poured first and 4 with milk poured first, in random order. The lady names which 4 cups had tea first. <strong>H₀:</strong> she cannot tell and is only guessing, so each of the 70 ways to choose 4 cups out of 8 is equally likely. <strong>Hₐ:</strong> she can tell (more cups correct than guessing would give). Each null trial randomly chooses 4 of the 8 cups as the true tea-first cups. Because mistakes come in pairs, the number correct can only be 0, 2, 4, 6, or 8, so “7 of 8” cannot happen in this design. If she names all 8 correctly, the exact P-value is 1/70 ≈ 0.014.";
+  if(scen==="helper")box.innerHTML="<strong>Scenario A: Campus shuttle on-time claim.</strong> The campus shuttle promises to arrive on time. A student checks 16 randomly chosen runs, and 14 of the 16 arrive on time. The shuttle office claims that each run is on time with probability 0.50, no better than a coin flip. <strong>H₀: p = 0.50</strong>. <strong>Hₐ: p &gt; 0.50</strong> (on time more often than not). Each null trial simulates 16 runs that are each on time with probability 0.50.";  else if(scen==="teaF")box.innerHTML="<strong>Scenario B: Lady Tasting Tea (Fisher).</strong> Eight cups are prepared, 4 with tea poured first and 4 with milk poured first, in random order. The lady names which 4 cups had tea first. <strong>H₀:</strong> she cannot tell and is only guessing, so each of the 70 ways to choose 4 cups out of 8 is equally likely. <strong>Hₐ:</strong> she can tell (more cups correct than guessing would give). Each null trial randomly chooses 4 of the 8 cups as the true tea-first cups. Because mistakes come in pairs, the number correct can only be 0, 2, 4, 6, or 8, so “7 of 8” cannot happen in this design. If she names all 8 correctly, the exact P-value is 1/70 ≈ 0.014.";
+  else if(scen==="coins")box.innerHTML="<strong>Scenario C: x tails in 10 coin flips.</strong> A coin is flipped 10 times, and x of the flips land tails. Is the coin fair? <strong>H₀: p = 0.50</strong>, where p is the probability of tails on one flip. Choose x (0 to 10) and the direction of Hₐ below. Each null trial simulates 10 flips of a fair coin and counts the tails.";
   else box.innerHTML="<strong>Custom:</strong> each null trial simulates n independent trials with success probability p₀, and counts the successes. Set n, the observed x, p₀, and the direction of Hₐ, then press Apply Custom Settings.";
   $("customBox").hidden=scen!=="custom";
+  $("coinBox").hidden=scen!=="coins";
   $("teaBox").hidden=scen!=="teaF";
-  $("resHead").textContent=SCEN[scen].kind==="tea"?"Cups correctly identified":"Simulated number of successes";
+  $("resHead").textContent=SCEN[scen].kind==="tea"?"Cups correctly identified":scen==="coins"?"Simulated number of tails":"Simulated number of successes";
 }
 function resetAll(msg){R.clear();R.paused=false;trials=[];render();R.sync();if(msg)announce(msg);}
 document.querySelectorAll('input[name="scen"]').forEach(r=>r.addEventListener("change",()=>{if(r.checked){scen=r.value;describeScenario();resetAll(null);announce("Scenario changed. Observed result: "+obsText()+". Exact P-value "+pStr(exactP())+". Previous simulations cleared.");}}));
 document.querySelectorAll('input[name="teaObs"]').forEach(r=>r.addEventListener("change",()=>{if(r.checked){SCEN.teaF.x=+r.value;resetAll(null);announce("Observed result set to "+r.value+" of 8. Exact P-value "+pStr(exactP())+". Previous simulations cleared.");}}));
+function applyCoins(){
+  const raw=$("coinX").value, x=+raw;
+  let err="";
+  if(raw.trim()===""||!Number.isInteger(x)||x<0||x>10)err="x must be a whole number from 0 to 10.";
+  $("coinErr").textContent=err;
+  if(err){announce(err);return;}
+  SCEN.coins.x=x;SCEN.coins.tail=$("coinTail").value;
+  resetAll(null);announce("Coin flips: observed x = "+x+" tails out of 10, "+$("coinTail").selectedOptions[0].textContent+". Exact P-value "+pStr(exactP())+". Previous simulations cleared.");
+}
+$("coinX").addEventListener("change",applyCoins);
+$("coinTail").addEventListener("change",applyCoins);
 $("cApply").addEventListener("click",()=>{
   const n=+$("cN").value,x=+$("cX").value,p=+$("cP").value;
   let err="";

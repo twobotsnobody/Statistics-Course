@@ -79,8 +79,124 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
 .cell .badge{position:absolute;top:-6px;right:-5px;background:#263238;color:#fff;font-size:.62rem;font-weight:800;border-radius:9px;padding:0 4px;border:1.5px solid #fff;line-height:1.35}
 .cell.latest{outline:3px dashed #9A5B00;outline-offset:2px}
 .cell.rep .badge{background:#9A5B00}
-.sr-only-desc{font-size:.95rem}
+.sr-only-desc{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:480px){.cell .id{display:none}.cell .val{font-size:.8rem}}
+
+/* ===== Classroom board (16:9 projector) layout: controls + all output on one screen ===== */
+.howto summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:28px}
+.howto summary h2{display:inline;font-size:1rem;margin:0}
+@media (min-width:1000px) and (min-height:600px){
+  html,body{height:100%}
+  body{height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:14px;line-height:1.35}
+  header.site{padding:.3rem 1rem .35rem;display:flex;align-items:baseline;gap:.9rem;flex-wrap:nowrap}
+  header.site h1{font-size:1.25rem;margin:0;white-space:nowrap}
+  header.site .eyebrow{font-size:.8rem;white-space:nowrap}
+  header.site .sub{font-size:.85rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header.site nav{margin-left:auto;white-space:nowrap;font-size:.85rem}
+  main{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:.4rem .6rem;display:grid;gap:.45rem}
+  footer.site{padding:.15rem;margin:0;font-size:.75rem}
+  footer.site p{margin:0}
+  section.card{margin:0;padding:.35rem .6rem .45rem;border-radius:8px;min-height:0;overflow:hidden}
+  h2{font-size:1rem;margin:.05rem 0 .25rem}
+  h3{font-size:.92rem;margin:.25rem 0 .15rem}
+  p{margin:.2rem 0}
+  button{min-height:34px;padding:.2rem .6rem;font-size:.9rem}
+  select,input[type=number]{min-height:34px;padding:.15rem .4rem}
+  input[type=range]{min-height:30px}
+  fieldset{padding:.1rem .5rem .25rem}
+  fieldset label{padding:.1rem 0;margin-right:.6rem}
+  .controls{gap:.35rem .6rem}
+  .btnrow{gap:.35rem}
+  .stats{gap:.3rem;margin:.2rem 0;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+  .stat{padding:.15rem .4rem}
+  .stat .k{font-size:.76rem;line-height:1.2}
+  .stat .v{font-size:1.05rem}
+  .note,.live{padding:.25rem .5rem;margin:.25rem 0;font-size:.82rem;min-height:0}
+  table{font-size:.78rem}
+  th,td{padding:.12rem .35rem}
+  caption{font-size:.8rem;margin-bottom:.15rem}
+  .legend{font-size:.76rem;margin:.15rem 0;gap:.1rem .7rem}
+  details summary{min-height:24px;padding:.1rem 0;font-size:.82rem}
+  .howto{position:relative}
+  header.site .sub{display:none}
+}
+
+@media (min-width:1000px) and (min-height:600px){
+  .board-hide{display:none!important}
+  svg.chart{width:100%;height:100%;min-height:0;flex:1 1 auto}
+  section.card.flexcol{display:flex;flex-direction:column}
+
+  main{grid-template-columns:minmax(0,300px) minmax(0,1fr) 350px;grid-template-rows:auto minmax(0,1fr)}
+  .howto{grid-column:1/-1;grid-row:1}
+  section[aria-labelledby="pop-h"]{grid-column:1;grid-row:2;display:flex;flex-direction:column}
+  section[aria-labelledby="pop-h"] .cols{flex:1;min-height:0;display:flex;flex-direction:column}
+  section[aria-labelledby="pop-h"] .cols>div:nth-child(2):empty{display:none}
+  section[aria-labelledby="pop-h"] details{display:none}
+  #gridLegend li:last-child{flex-basis:100%}
+  #grid{max-width:none;width:100%;margin:.2rem auto;gap:3px}
+  #popDesc{font-size:.76rem}
+  #methodNote{display:none}
+  section[aria-labelledby="pop-h"] .stats{grid-template-columns:repeat(2,1fr)}
+  section[aria-labelledby="run-h"]{grid-column:2;grid-row:2;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1.3fr) auto minmax(0,1fr);gap:.2rem .5rem}
+  section[aria-labelledby="run-h"]>*{grid-column:1/-1;min-height:0}
+  section[aria-labelledby="run-h"]>#dotSlot{grid-column:1;grid-row:3}
+  section[aria-labelledby="run-h"]>section[aria-labelledby="cur-h"]{grid-column:2;grid-row:3;display:flex;flex-direction:column;border:0;padding:0;overflow:auto}
+  section[aria-labelledby="run-h"]>h2{grid-row:1}
+  #curList{font-size:.78rem}
+  section[aria-labelledby="cur-h"] .tablewrap{overflow:auto;max-height:150px}
+  section[aria-labelledby="ctl-h"]{grid-column:3;grid-row:2;overflow:auto}
+  section[aria-labelledby="ctl-h"] fieldset label{display:block;margin-right:0}
+  #dotSlot{min-height:0;display:flex;flex-direction:column}
+  #dotSlot h3{margin:0}
+  #dotSlot .legend{font-size:.7rem}
+  #dotSlot svg.chart{width:100%;height:100%}
+@media (min-width:1000px) and (min-height:600px){
+  #gridLegend li:last-child{display:none}
+  #dotSlot svg.chart{flex:1 1 0;height:0;width:100%}
+  section[aria-labelledby="cur-h"] .tablewrap{display:none}
+  #popDesc{margin:.1rem 0}
+  .cell .id{font-size:.55rem}
+}
+@media (min-width:1000px) and (min-height:600px){
+  #dotSlot .legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #dotSlot{position:relative}
+  section[aria-labelledby="run-h"]{grid-template-rows:auto auto minmax(0,2fr) auto minmax(0,.8fr)}
+  section[aria-labelledby="run-h"]>.note{font-size:.76rem}
+}
+@media (min-width:1000px) and (min-height:600px){
+  section[aria-labelledby="run-h"]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto}
+  section[aria-labelledby="run-h"]>#dotSlot{grid-column:1;grid-row:3}
+  section[aria-labelledby="run-h"]>section[aria-labelledby="cur-h"]{grid-column:1;grid-row:4;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.1rem .6rem;overflow:hidden}
+  section[aria-labelledby="cur-h"] h2{margin:0}
+  section[aria-labelledby="cur-h"] .stats{flex:1 1 100%;width:100%;margin:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+  section[aria-labelledby="cur-h"] #curList{flex:1 1 auto;min-width:0}
+  #dotSlot h3{position:absolute;left:0;top:0;background:rgba(255,255,255,.85);z-index:1}
+}
+@media (min-width:1000px) and (min-height:600px){
+  section[aria-labelledby="run-h"]>.stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+  section[aria-labelledby="run-h"]{grid-template-rows:auto auto minmax(0,1fr) auto auto auto}
+  section[aria-labelledby="cur-h"] .stat{padding:.05rem .35rem}
+  section[aria-labelledby="run-h"]>.note{display:none}
+}
+@media (min-width:1000px) and (min-height:600px){
+  #dotSlot{min-height:170px}
+  section[aria-labelledby="run-h"]{grid-template-rows:auto auto minmax(170px,1fr) auto auto}
+  #curList{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  section[aria-labelledby="pop-h"]{overflow:hidden}
+  #gridLegend{margin:.1rem 0}
+}
+@media (min-width:1000px) and (min-height:600px){
+  #grid{width:min(100%, 236px)}
+  #popDesc{display:none}
+  section[aria-labelledby="run-h"] .tablewrap{overflow:hidden}
+}
+@media (min-width:1000px) and (min-height:600px){
+  header.site{flex-wrap:nowrap}
+  header.site h1{white-space:nowrap;font-size:1.12rem}
+  header.site .eyebrow{font-size:.66rem;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  header.site h1{flex:none}
+  header.site nav{flex:none}
+}
 </style>
 </head>
 <body>
@@ -89,38 +205,22 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
 <header class="site">
   <p class="eyebrow">STAT C1000 · Introduction to Statistics · Module 4 (Sampling) and Module 9 (Sampling Distributions)</p>
   <h1>Population Grid: Random Sampling from 100 Members</h1>
-  <p>Watch a random sample being drawn, one member at a time, from a population of 100. Then see how the average of many sample statistics settles on the true population value.</p>
+  <p class="sub">Watch a random sample being drawn, one member at a time, from a population of 100. Then see how the average of many sample statistics settles on the true population value.</p>
   <nav aria-label="Simulation navigation"><a href="index.html">← All STAT C1000 simulations</a></nav>
 </header>
 <main id="main">
-  <section class="card" aria-labelledby="how-h">
-    <h2 id="how-h">How to use this simulation</h2>
+  <details class="card howto">
+    <summary><h2 id="how-h">How to use this simulation</h2></summary>
     <ol>
       <li>The grid shows all <strong>100 members of the population</strong>. Each square is one member, labeled with its ID number (01 to 100) and its value.</li>
       <li>Choose the <strong>Quantitative</strong> population (weekly study hours) or the <strong>Categorical</strong> population (Yes/No answers). Choose a sample size <em>n</em> and whether sampling is without or with replacement.</li>
       <li>Press <strong>Draw 1 Sample</strong>. The <em>n</em> randomly chosen members light up <strong>one at a time</strong>. Use <strong>Slow</strong> speed to watch each pick happen.</li>
       <li>After each sample, read the <strong>current sample statistics</strong> and the <strong>running average of all sample statistics drawn so far</strong>. Draw more samples, or use <strong>Draw 5 Samples (Fast)</strong> and <strong>Draw 25 Samples (Fast)</strong>, and watch the running average close in on the true population value.</li>
     </ol>
-  </section>
+  </details>
 
   <section class="card" aria-labelledby="pop-h">
     <h2 id="pop-h">The population</h2>
-    <div class="controls">
-      <fieldset>
-        <legend>Population type</legend>
-        <label><input type="radio" name="mode" value="quant" checked> Quantitative: weekly study hours</label>
-        <label><input type="radio" name="mode" value="cat"> Categorical: Yes/No responses</label>
-      </fieldset>
-      <div class="field">
-        <label for="nsel">Sample size n</label>
-        <select id="nsel"><option value="5">n = 5</option><option value="10">n = 10</option><option value="15" selected>n = 15</option><option value="25">n = 25</option></select>
-      </div>
-      <fieldset>
-        <legend>Sampling method</legend>
-        <label><input type="radio" name="repl" value="wor" checked> Without replacement (simple random sample)</label>
-        <label><input type="radio" name="repl" value="wr"> With replacement</label>
-      </fieldset>
-    </div>
     <div class="stats" aria-label="Population parameters">
       <div class="stat"><span class="k">Population size N</span><span class="v">100</span></div>
       <div class="stat emph"><span class="k" id="kPar1">Population mean μ</span><span class="v" id="vPar1">7.050</span></div>
@@ -142,17 +242,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
         </details>
       </div>
       <div>
-        <h3 id="dist-h">Distribution of sample statistics</h3>
-        <svg id="dot" class="chart" viewBox="0 0 560 360" role="img" aria-labelledby="dot-title dot-desc">
-          <title id="dot-title">Dotplot of the sample statistics drawn so far</title>
-          <desc id="dot-desc">No samples drawn yet.</desc>
-        </svg>
-        <ul class="legend" aria-hidden="true">
-          <li><svg width="22" height="18"><circle cx="11" cy="9" r="6" fill="#1F4E79"/></svg> Earlier samples (filled circles)</li>
-          <li><svg width="22" height="18"><path d="M11 2 L19 16 L3 16 Z" fill="#00695C" stroke="#263238"/></svg> Most recent sample (teal triangle)</li>
-          <li><svg width="36" height="12"><line x1="18" y1="0" x2="18" y2="12" stroke="#B71C1C" stroke-width="3" stroke-dasharray="7 4"/></svg> True population value (crimson dashed vertical line)</li>
-          <li><svg width="36" height="12"><line x1="18" y1="0" x2="18" y2="12" stroke="#9A5B00" stroke-width="3"/></svg><svg width="16" height="14"><path d="M8 1 L15 13 L1 13 Z" fill="#9A5B00"/></svg> Running average of sample statistics (amber solid line, ▲)</li>
-        </ul>
       </div>
     </div>
   </section>
@@ -160,10 +249,27 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
   <section class="card" aria-labelledby="ctl-h">
     <h2 id="ctl-h">Sampling controls</h2>
     <div class="controls">
+      <fieldset>
+        <legend>Population type</legend>
+        <label><input type="radio" name="mode" value="quant" checked> Quantitative: weekly study hours</label>
+        <label><input type="radio" name="mode" value="cat"> Categorical: Yes/No responses</label>
+      </fieldset>
+      <div class="field">
+        <label for="nsel">Sample size n</label>
+        <select id="nsel"><option value="5">n = 5</option><option value="10">n = 10</option><option value="15" selected>n = 15</option><option value="25">n = 25</option></select>
+      </div>
+      <fieldset>
+        <legend>Sampling method</legend>
+        <label><input type="radio" name="repl" value="wor" checked> Without replacement (simple random sample)</label>
+        <label><input type="radio" name="repl" value="wr"> With replacement</label>
+      </fieldset>
+    </div>
+    <div class="controls">
       <div class="btnrow" role="group" aria-label="Draw samples">
         <button type="button" id="draw1">Draw 1 Sample</button>
         <button type="button" id="draw5">Draw 5 Samples (Fast)</button>
         <button type="button" id="draw25">Draw 25 Samples (Fast)</button>
+        <button type="button" id="draw1000">Draw 1,000 Samples</button>
       </div>
       <div class="field">
         <label for="speed">Speed</label>
@@ -178,6 +284,38 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
     <p id="live" class="live" aria-live="polite">No samples drawn yet. Press Draw 1 Sample.</p>
   </section>
 
+
+  <section class="card" aria-labelledby="run-h">
+    <h2 id="run-h">Running average of all samples drawn so far</h2>
+    <div id="dotSlot">
+        <h3 id="dist-h">Distribution of sample statistics</h3>
+        <svg id="dot" class="chart" viewBox="0 0 560 360" role="img" aria-labelledby="dot-title dot-desc">
+          <title id="dot-title">Dotplot of the sample statistics drawn so far</title>
+          <desc id="dot-desc">No samples drawn yet.</desc>
+        </svg>
+        <ul class="legend" aria-hidden="true">
+          <li><svg width="22" height="18"><circle cx="11" cy="9" r="6" fill="#1F4E79"/></svg> Earlier samples (filled circles)</li>
+          <li><svg width="22" height="18"><path d="M11 2 L19 16 L3 16 Z" fill="#00695C" stroke="#263238"/></svg> Most recent sample (teal triangle)</li>
+          <li><svg width="36" height="12"><line x1="18" y1="0" x2="18" y2="12" stroke="#B71C1C" stroke-width="3" stroke-dasharray="7 4"/></svg> True population value (crimson dashed vertical line)</li>
+          <li><svg width="36" height="12"><line x1="18" y1="0" x2="18" y2="12" stroke="#9A5B00" stroke-width="3"/></svg><svg width="16" height="14"><path d="M8 1 L15 13 L1 13 Z" fill="#9A5B00"/></svg> Running average of sample statistics (amber solid line, ▲)</li>
+        </ul>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="k">Samples drawn so far, k</span><span class="v" id="rK">0</span></div>
+      <div class="stat emph"><span class="k" id="kRun1">Running average of all x̄ values</span><span class="v" id="rAvg">—</span></div>
+      <div class="stat"><span class="k" id="kRun2">True population mean μ</span><span class="v" id="rTrue">7.050</span></div>
+      <div class="stat"><span class="k">Difference (running average − true value)</span><span class="v" id="rDiff">—</span></div>
+      <div class="stat"><span class="k" id="kRun3">SD of the x̄ values so far</span><span class="v" id="rSD">—</span></div>
+      <div class="stat"><span class="k" id="kRun4">Theoretical standard error</span><span class="v" id="rSE">—</span></div>
+    </div>
+    <p class="note">Every single sample statistic is a little off from the population value, sometimes above and sometimes below. But each sample statistic is <strong>unbiased</strong>: across many samples, the overestimates and underestimates balance out. So the running average of the sample statistics gets closer to the true population value as <em>k</em> grows.</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Sample runs results table">
+      <table>
+        <caption id="histCap">Every sample drawn so far, with the running average after each sample</caption>
+        <thead><tr><th scope="col">Sample k</th><th scope="col" id="histValHead">Sampled study hours</th><th scope="col" id="histStatHead">Sample mean x̄</th><th scope="col" id="histSDHead">Sample SD s</th><th scope="col" id="histRunHead">Running average of x̄</th></tr></thead>
+        <tbody id="histBody"><tr><td colspan="5">No samples drawn yet.</td></tr></tbody>
+      </table>
+    </div>
   <section class="card" aria-labelledby="cur-h">
     <h2 id="cur-h">Current sample</h2>
     <p id="curList">No sample drawn yet.</p>
@@ -195,25 +333,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
       </table>
     </div>
   </section>
-
-  <section class="card" aria-labelledby="run-h">
-    <h2 id="run-h">Running average of all samples drawn so far</h2>
-    <div class="stats">
-      <div class="stat"><span class="k">Samples drawn so far, k</span><span class="v" id="rK">0</span></div>
-      <div class="stat emph"><span class="k" id="kRun1">Running average of all x̄ values</span><span class="v" id="rAvg">—</span></div>
-      <div class="stat"><span class="k" id="kRun2">True population mean μ</span><span class="v" id="rTrue">7.050</span></div>
-      <div class="stat"><span class="k">Difference (running average − true value)</span><span class="v" id="rDiff">—</span></div>
-      <div class="stat"><span class="k" id="kRun3">SD of the x̄ values so far</span><span class="v" id="rSD">—</span></div>
-      <div class="stat"><span class="k" id="kRun4">Theoretical standard error</span><span class="v" id="rSE">—</span></div>
-    </div>
-    <p class="note">Every single sample statistic is a little off from the population value, sometimes above and sometimes below. But each sample statistic is <strong>unbiased</strong>: across many samples, the overestimates and underestimates balance out. So the running average of the sample statistics gets closer to the true population value as <em>k</em> grows.</p>
-    <div class="tablewrap" tabindex="0" role="region" aria-label="Sample runs results table">
-      <table>
-        <caption id="histCap">Every sample drawn so far, with the running average after each sample</caption>
-        <thead><tr><th scope="col">Sample k</th><th scope="col" id="histValHead">Sampled study hours</th><th scope="col" id="histStatHead">Sample mean x̄</th><th scope="col" id="histSDHead">Sample SD s</th><th scope="col" id="histRunHead">Running average of x̄</th></tr></thead>
-        <tbody id="histBody"><tr><td colspan="5">No samples drawn yet.</td></tr></tbody>
-      </table>
-    </div>
   </section>
 </main>
 <footer class="site"><p>© 2027 Christopher A. Frederick. Licensed under CC BY 4.0. Built for STAT C1000.</p></footer>
@@ -387,8 +506,22 @@ function finishSample(){
   announce("Sample "+k+" complete: "+(mode==="quant"?"sample mean x̄ = ":"sample proportion p̂ = ")+f(st)+". Running average of "+k+" sample"+(k>1?"s":"")+" = "+f(avg)+"; true "+parName()+" = "+f(popMean())+"."+(more?" Drawing the next sample.":""));
   if(more)startNext();
 }
+function batchSamples(count){
+  // Batched run: draw every sample in memory, then repaint the grid and charts once.
+  R.clear();pending=[];
+  const vals=popVals();
+  for(let j=0;j<count;j++){
+    const idx=planSample();const v=idx.map(i=>vals[i]);
+    samples.push({idx,vals:v,stat:sampleStat(v),sd:mode==="quant"?sampSD(v):NaN});
+    cur={idx,vals:v,revealed:n,done:true};
+  }
+  paintSample();renderAll();R.sync();
+  const k=samples.length,avg=mean(samples.map(s=>s.stat));
+  announce("Drew "+count.toLocaleString("en-US")+" samples. "+k.toLocaleString("en-US")+" samples drawn so far; running average of "+statName()+" = "+f(avg)+"; true "+parName()+" = "+f(popMean())+".");
+}
 function requestSamples(count,fast,manual){
   if(R.busy||pending.length){announce("A sample is still being drawn. Press Pause to stop, or wait for it to finish.");return;}
+  if(count>=100||R.speed==="instant"||REDUCED){batchSamples(count);return;}
   for(let j=0;j<count;j++)pending.push(planSample());
   startNext();
   R.override=fast?((REDUCED||R.speed==="instant")?"instant":"fast"):null;
@@ -419,8 +552,12 @@ function renderRunning(){
   const sts=samples.map(s=>s.stat);const avg=mean(sts);
   $("rAvg").textContent=f(avg);$("rDiff").textContent=sgn(avg-pm);$("rSD").textContent=k>1?f(sampSD(sts)):"— (need 2+)";
   const rows=[];let run=0;
-  samples.forEach((s,j)=>{run+=s.stat;const row=[String(j+1),s.vals.map(v=>mode==="quant"?v:(v?"Y":"N")).join(", "),f(s.stat),mode==="quant"?f(s.sd):"—",f(run/(j+1))];row.headerFirst=true;rows.push(row);});
+  const runs=[];
+  samples.forEach((s,j)=>{run+=s.stat;runs.push(run/(j+1));});
+  const start=Math.max(0,k-1);
+  for(let j=start;j<k;j++){const s=samples[j];const row=[String(j+1),s.vals.map(v=>mode==="quant"?v:(v?"Y":"N")).join(", "),f(s.stat),mode==="quant"?f(s.sd):"—",f(runs[j])];row.headerFirst=true;rows.push(row);}
   fillTable($("histBody"),rows.reverse());
+  $("histCap").textContent=k>1?"The most recent sample, with the running average after each sample ("+k.toLocaleString("en-US")+" drawn so far)":"Every sample drawn so far, with the running average after each sample";
 }
 function drawDot(){
   const svg=$("dot");clear(svg);const W=560,H=360,m={l:50,r:24,t:40,b:58};
@@ -499,6 +636,7 @@ $("nsel").addEventListener("change",()=>{n=+$("nsel").value;settingsChanged();})
 $("draw1").addEventListener("click",()=>requestSamples(1,false));
 $("draw5").addEventListener("click",()=>requestSamples(5,true));
 $("draw25").addEventListener("click",()=>requestSamples(25,true));
+$("draw1000").addEventListener("click",()=>requestSamples(1000,true));
 wireRunner(R,()=>{requestSamples(1,false,true);},()=>resetAll("Reset. All samples cleared."));
 R.onIdle=()=>{renderAll();};
 

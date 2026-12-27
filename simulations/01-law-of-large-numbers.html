@@ -67,6 +67,65 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
 .miss{color:var(--crimson);font-weight:700}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{button,select{border-color:#000}body{background:#fff}}
+
+/* ===== Classroom board (16:9 projector) layout: controls + all output on one screen ===== */
+.howto summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:28px}
+.howto summary h2{display:inline;font-size:1rem;margin:0}
+@media (min-width:1000px) and (min-height:600px){
+  html,body{height:100%}
+  body{height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:14px;line-height:1.35}
+  header.site{padding:.3rem 1rem .35rem;display:flex;align-items:baseline;gap:.9rem;flex-wrap:nowrap}
+  header.site h1{font-size:1.25rem;margin:0;white-space:nowrap}
+  header.site .eyebrow{font-size:.8rem;white-space:nowrap}
+  header.site .sub{font-size:.85rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header.site nav{margin-left:auto;white-space:nowrap;font-size:.85rem}
+  main{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:.4rem .6rem;display:grid;gap:.45rem}
+  footer.site{padding:.15rem;margin:0;font-size:.75rem}
+  footer.site p{margin:0}
+  section.card{margin:0;padding:.35rem .6rem .45rem;border-radius:8px;min-height:0;overflow:hidden}
+  h2{font-size:1rem;margin:.05rem 0 .25rem}
+  h3{font-size:.92rem;margin:.25rem 0 .15rem}
+  p{margin:.2rem 0}
+  button{min-height:34px;padding:.2rem .6rem;font-size:.9rem}
+  select,input[type=number]{min-height:34px;padding:.15rem .4rem}
+  input[type=range]{min-height:30px}
+  fieldset{padding:.1rem .5rem .25rem}
+  fieldset label{padding:.1rem 0;margin-right:.6rem}
+  .controls{gap:.35rem .6rem}
+  .btnrow{gap:.35rem}
+  .stats{gap:.3rem;margin:.2rem 0;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+  .stat{padding:.15rem .4rem}
+  .stat .k{font-size:.76rem;line-height:1.2}
+  .stat .v{font-size:1.05rem}
+  .note,.live{padding:.25rem .5rem;margin:.25rem 0;font-size:.82rem;min-height:0}
+  table{font-size:.78rem}
+  th,td{padding:.12rem .35rem}
+  caption{font-size:.8rem;margin-bottom:.15rem}
+  .legend{font-size:.76rem;margin:.15rem 0;gap:.1rem .7rem}
+  details summary{min-height:24px;padding:.1rem 0;font-size:.82rem}
+  .howto{position:relative}
+  header.site .sub{display:none}
+}
+
+@media (min-width:1000px) and (min-height:600px){
+  .board-hide{display:none!important}
+  svg.chart{width:100%;height:100%;min-height:0;flex:1 1 auto}
+  section.card.flexcol{display:flex;flex-direction:column}
+
+  main{grid-template-columns:330px minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr)}
+  .howto{grid-column:1/-1}
+  section[aria-labelledby="ctl-h"]{grid-column:1;grid-row:2;overflow:auto}
+  section[aria-labelledby="res-h"]{grid-column:2;grid-row:2;display:flex;flex-direction:column}
+  section[aria-labelledby="tbl-h"]{grid-column:3;grid-row:2;overflow:auto}
+  section[aria-labelledby="ctl-h"] fieldset label{display:block;margin-right:0}
+}
+@media (min-width:1000px) and (min-height:600px){
+  header.site{flex-wrap:nowrap}
+  header.site h1{white-space:nowrap;font-size:1.12rem}
+  header.site .eyebrow{font-size:.66rem;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  header.site h1{flex:none}
+  header.site nav{flex:none}
+}
 </style>
 </head>
 <body>
@@ -75,12 +134,12 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
 <header class="site">
   <p class="eyebrow">STAT C1000 · Introduction to Statistics · Module 7 (Probability)</p>
   <h1>Law of Large Numbers Simulation</h1>
-  <p>Watch short-run streaks swing wildly, then settle toward the true probability as the number of trials grows.</p>
+  <p class="sub">Watch short-run streaks swing wildly, then settle toward the true probability as the number of trials grows.</p>
   <nav aria-label="Simulation navigation"><a href="index.html">← All STAT C1000 simulations</a></nav>
 </header>
 <main id="main">
-  <section class="card" aria-labelledby="how-h">
-    <h2 id="how-h">How to use this simulation</h2>
+  <details class="card howto">
+    <summary><h2 id="how-h">How to use this simulation</h2></summary>
     <ol>
       <li>Choose an experiment: a fair coin, a biased coin, or a fair six-sided die.</li>
       <li>Use <strong>Flip 1</strong>, <strong>Flip 10</strong>, <strong>Flip 100</strong>, or <strong>Flip 1,000</strong> to add trials. Try a few single flips first and notice how the running proportion jumps around.</li>
@@ -88,7 +147,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
       <li><strong>Step</strong> adds one trial. <strong>Pause</strong> and <strong>Resume</strong> control the animation, and <strong>Speed</strong> sets how fast trials appear.</li>
     </ol>
     <p class="note"><strong>Key idea:</strong> The law of large numbers says that as the number of trials grows, the running proportion of successes gets closer and closer to the true probability. It does <em>not</em> say that later outcomes “even out” a streak. A coin has no memory.</p>
-  </section>
+  </details>
 
   <section class="card" aria-labelledby="ctl-h">
     <h2 id="ctl-h">Controls</h2>
@@ -132,6 +191,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
       <div class="stat"><span class="k">True probability p</span><span class="v" id="sTrue">0.500</span></div>
       <div class="stat"><span class="k">Distance from p</span><span class="v" id="sDiff">—</span></div>
       <div class="stat"><span class="k">Current streak</span><span class="v" id="sStreak">—</span></div>
+
     </div>
     <h3 id="chart-h">Running proportion of successes</h3>
     <svg id="chart" class="chart" viewBox="0 0 820 400" role="img" aria-labelledby="chart-title chart-desc">
@@ -142,8 +202,8 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
       <li><svg width="36" height="12"><line x1="0" y1="6" x2="36" y2="6" stroke="#1F4E79" stroke-width="3"/><circle cx="18" cy="6" r="4" fill="#1F4E79"/></svg> Running proportion (solid line, circles)</li>
       <li><svg width="36" height="12"><line x1="0" y1="6" x2="36" y2="6" stroke="#9A5B00" stroke-width="3" stroke-dasharray="8 5"/></svg> True probability p (amber dashed line)</li>
     </ul>
-    <h3>Most recent outcomes</h3>
-    <p id="recent">None yet.</p>
+    <p id="recent"><strong>Most recent outcomes:</strong> None yet.</p>
+    <p class="note" id="memStat"><strong>Streak-memory check.</strong> <span id="kMem">After a streak of 3+ Heads, the next flip was Heads</span>: <strong id="sMem">—</strong>. A coin has no memory, so this stays near p.</p>
   </section>
 
   <section class="card" aria-labelledby="tbl-h">
@@ -261,6 +321,15 @@ function addOne(){
 }
 function addTrials(k,label){
   if(R.busy){announce("Please wait for the current trials to finish, or press Pause and Reset.");return;}
+  if(k>=1000||R.speed==="instant"||REDUCED){
+    // Batched run: compute every trial first, then redraw once.
+    R.clear();
+    for(let i=0;i<k;i++)addOne();
+    render(true);
+    const n=succ.length;
+    announce((label||"Added trials")+". After "+n+" trials: "+succCount()+" successes, running proportion "+f(props[n-1])+", true p "+f(E().p)+". Current streak: "+streakText()+".");
+    return;
+  }
   const before=succ.length;
   for(let i=0;i<k;i++){R.queue.push(()=>{addOne();render(false);});}
   R.queue.push(()=>{render(true);const n=succ.length;announce((label||"Added trials")+". After "+n+" trials: "+succCount()+" successes, running proportion "+f(props[n-1])+", true p "+f(E().p)+". Current streak: "+streakText()+".");});
@@ -277,6 +346,11 @@ function render(final){
   drawChart();
   if(!final&&n>0&&R.delay()>150){/* light updates during animation */}
   if(final||!R.busy){renderTables();}
+  // Streak-memory check: among trials that followed a run of 3 or more successes, how often was the next trial a success?
+  let after=0, afterSucc=0;
+  for(let i=3;i<succ.length;i++){if(succ[i-1]&&succ[i-2]&&succ[i-3]){after++;if(succ[i])afterSucc++;}}
+  $("sMem").textContent=after?afterSucc+" of "+after+" = "+f(afterSucc/after):"— (no streak of 3 yet)";
+  $("kMem").textContent="After a streak of 3+ "+(e.succ==="6"?"sixes":"Heads")+", the next "+(e.verb==="Roll"?"roll was a 6":"flip was Heads")+" (compare with p = "+f(e.p)+")";
   const last=outcomes.slice(-25).map(v=>e.name(v));
   $("recent").textContent=last.length?last.join(", ")+(n>25?"  (showing the last 25 of "+n+")":""):"None yet.";
 }
