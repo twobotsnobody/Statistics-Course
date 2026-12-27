@@ -44,7 +44,7 @@ fieldset label{margin-right:.8rem;display:inline-block;padding:.25rem 0}
 .stat .v{display:block;font-size:1.35rem;font-weight:800;color:var(--navy)}
 .stat.emph{border-color:var(--teal);border-width:3px}
 .stat.emph .v{color:var(--teal)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px, 100%), 1fr));gap:1rem}
 .note{border-left:6px solid var(--amber);background:#FFF8EE;padding:.5rem .8rem;margin:.6rem 0}
 .live{border-left:6px solid var(--teal);background:#F1FAF8;padding:.5rem .8rem;margin:.6rem 0;min-height:2.4rem}
 .live::before{content:"Status: ";font-weight:700}
@@ -83,15 +83,15 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
     <ol class="simlist">
       <li>
         <h3><a href="01-law-of-large-numbers.html">1. Law of Large Numbers</a></h3>
-        <p><strong>Modules 5–6 (Probability).</strong> Flip a fair coin, a biased coin, or roll a die, and watch the running proportion settle toward the true probability.</p>
+        <p><strong>Module 7 (Probability).</strong> Flip a fair coin, a biased coin, or roll a die, and watch the running proportion settle toward the true probability.</p>
       </li>
       <li>
         <h3><a href="02-population-grid-sampling.html">2. Population Grid: Random Sampling from 100 Members</a></h3>
-        <p><strong>Module 2 (Sampling) and Module 10 (Sampling Distributions).</strong> Watch random samples drawn one member at a time from a 10 × 10 population grid, and see the running average of the sample statistics close in on the true population value.</p>
+        <p><strong>Module 4 (Sampling and Study Design) and Module 9 (Sampling Distributions).</strong> Watch random samples drawn one member at a time from a 10 × 10 population grid, and see the running average of the sample statistics close in on the true population value.</p>
       </li>
       <li>
         <h3><a href="03-central-limit-theorem.html">3. Central Limit Theorem and Sampling Distributions</a></h3>
-        <p><strong>Module 10.</strong> Draw samples from skewed, uniform, or bimodal populations and watch the sampling distribution of x̄ become normal as n grows.</p>
+        <p><strong>Module 10 (Central Limit Theorem).</strong> Draw samples from skewed, uniform, or bimodal populations and watch the sampling distribution of x̄ become normal as n grows.</p>
       </li>
       <li>
         <h3><a href="04-confidence-intervals.html">4. Confidence Interval Capture Rate</a></h3>
@@ -109,13 +109,13 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
   </section>
   <section class="card" aria-labelledby="over-h">
     <h2 id="over-h">Overview</h2>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Simulations, course modules, and classroom questions table">
       <table>
         <caption>Simulations, course modules, and main classroom question</caption>
         <thead><tr><th scope="col">Simulation</th><th scope="col">Module</th><th scope="col">Main question</th></tr></thead>
         <tbody>
-          <tr><th scope="row"><a href="01-law-of-large-numbers.html">Law of Large Numbers</a></th><td>5–6</td><td>How does the running proportion behave as the number of trials grows?</td></tr>
-          <tr><th scope="row"><a href="02-population-grid-sampling.html">Population Grid Sampling</a></th><td>2 and 10</td><td>What happens when we repeatedly draw random samples from a finite population?</td></tr>
+          <tr><th scope="row"><a href="01-law-of-large-numbers.html">Law of Large Numbers</a></th><td>7</td><td>How does the running proportion behave as the number of trials grows?</td></tr>
+          <tr><th scope="row"><a href="02-population-grid-sampling.html">Population Grid Sampling</a></th><td>4 and 9</td><td>What happens when we repeatedly draw random samples from a finite population?</td></tr>
           <tr><th scope="row"><a href="03-central-limit-theorem.html">Central Limit Theorem</a></th><td>10</td><td>What does the distribution of sample means look like?</td></tr>
           <tr><th scope="row"><a href="04-confidence-intervals.html">Confidence Interval Capture Rate</a></th><td>12</td><td>What does “95% confident” mean in the long run?</td></tr>
           <tr><th scope="row"><a href="05-randomization-hypothesis-test.html">Randomization Test</a></th><td>13</td><td>How often would chance alone produce a result like the observed one?</td></tr>
