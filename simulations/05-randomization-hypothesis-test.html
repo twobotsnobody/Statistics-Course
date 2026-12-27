@@ -28,6 +28,8 @@ button.warn{background:#fff;color:var(--crimson);border-color:var(--crimson)}
 button:hover{filter:brightness(1.1)}
 button:disabled{background:#E0E4E8;border-color:#5B6B73;color:#3E4C54;cursor:not-allowed;filter:none}
 select,input[type=number]{min-height:44px;padding:.3rem .5rem;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--slate)}
+select{max-width:100%}
+.field{max-width:100%;min-width:0}
 input[type=range]{min-height:44px;accent-color:var(--navy);width:min(100%,320px)}
 input[type=radio],input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--navy);vertical-align:middle}
 :focus-visible{outline:3px solid #9A5B00;outline-offset:3px;box-shadow:0 0 0 3px #fff}
@@ -44,7 +46,7 @@ fieldset label{margin-right:.8rem;display:inline-block;padding:.25rem 0}
 .stat .v{display:block;font-size:1.35rem;font-weight:800;color:var(--navy)}
 .stat.emph{border-color:var(--teal);border-width:3px}
 .stat.emph .v{color:var(--teal)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px, 100%), 1fr));gap:1rem}
 .note{border-left:6px solid var(--amber);background:#FFF8EE;padding:.5rem .8rem;margin:.6rem 0}
 .live{border-left:6px solid var(--teal);background:#F1FAF8;padding:.5rem .8rem;margin:.6rem 0;min-height:2.4rem}
 .live::before{content:"Status: ";font-weight:700}
@@ -161,7 +163,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
 
   <section class="card" aria-labelledby="tbl-h">
     <h2 id="tbl-h">Data summary table</h2>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Null trial frequency table">
       <table>
         <caption id="freqCap">Frequency of each simulated result under H₀</caption>
         <thead><tr><th scope="col" id="resHead">Simulated number of successes</th><th scope="col">Number of simulated trials</th><th scope="col">Proportion of simulated trials</th><th scope="col">As extreme as observed?</th></tr></thead>
