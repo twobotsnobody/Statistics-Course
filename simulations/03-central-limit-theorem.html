@@ -67,6 +67,77 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
 .miss{color:var(--crimson);font-weight:700}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{button,select{border-color:#000}body{background:#fff}}
+
+/* ===== Classroom board (16:9 projector) layout: controls + all output on one screen ===== */
+.howto summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:28px}
+.howto summary h2{display:inline;font-size:1rem;margin:0}
+@media (min-width:1000px) and (min-height:600px){
+  html,body{height:100%}
+  body{height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:14px;line-height:1.35}
+  header.site{padding:.3rem 1rem .35rem;display:flex;align-items:baseline;gap:.9rem;flex-wrap:nowrap}
+  header.site h1{font-size:1.25rem;margin:0;white-space:nowrap}
+  header.site .eyebrow{font-size:.8rem;white-space:nowrap}
+  header.site .sub{font-size:.85rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header.site nav{margin-left:auto;white-space:nowrap;font-size:.85rem}
+  main{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:.4rem .6rem;display:grid;gap:.45rem}
+  footer.site{padding:.15rem;margin:0;font-size:.75rem}
+  footer.site p{margin:0}
+  section.card{margin:0;padding:.35rem .6rem .45rem;border-radius:8px;min-height:0;overflow:hidden}
+  h2{font-size:1rem;margin:.05rem 0 .25rem}
+  h3{font-size:.92rem;margin:.25rem 0 .15rem}
+  p{margin:.2rem 0}
+  button{min-height:34px;padding:.2rem .6rem;font-size:.9rem}
+  select,input[type=number]{min-height:34px;padding:.15rem .4rem}
+  input[type=range]{min-height:30px}
+  fieldset{padding:.1rem .5rem .25rem}
+  fieldset label{padding:.1rem 0;margin-right:.6rem}
+  .controls{gap:.35rem .6rem}
+  .btnrow{gap:.35rem}
+  .stats{gap:.3rem;margin:.2rem 0;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+  .stat{padding:.15rem .4rem}
+  .stat .k{font-size:.76rem;line-height:1.2}
+  .stat .v{font-size:1.05rem}
+  .note,.live{padding:.25rem .5rem;margin:.25rem 0;font-size:.82rem;min-height:0}
+  table{font-size:.78rem}
+  th,td{padding:.12rem .35rem}
+  caption{font-size:.8rem;margin-bottom:.15rem}
+  .legend{font-size:.76rem;margin:.15rem 0;gap:.1rem .7rem}
+  details summary{min-height:24px;padding:.1rem 0;font-size:.82rem}
+  .howto{position:relative}
+}
+
+@media (min-width:1000px) and (min-height:600px){
+  .board-hide{display:none!important}
+  svg.chart{width:100%;height:100%;min-height:0;flex:1 1 0}
+  header.site .sub{display:none}
+
+  main{grid-template-columns:300px minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr)}
+  .howto{grid-column:1/-1}
+  section[aria-labelledby="ctl-h"]{grid-column:1;grid-row:2;overflow:auto}
+  section[aria-labelledby="ctl-h"] fieldset label{display:inline-block}
+  section[aria-labelledby="res-h"]{grid-column:2;grid-row:2;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto;gap:.1rem .5rem}
+  section[aria-labelledby="res-h"]>h2{grid-column:1/-1}
+  section[aria-labelledby="res-h"]>.stats{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr))}
+  section[aria-labelledby="res-h"]>svg.chart{height:100%;width:100%}
+  section[aria-labelledby="res-h"]>.legend{grid-column:1/-1}
+  section[aria-labelledby="tbl-h"]{grid-column:3;grid-row:2;overflow:auto}
+}
+@media (min-width:1000px) and (min-height:600px){
+  section[aria-labelledby="res-h"]{display:flex;flex-direction:column}
+  section[aria-labelledby="res-h"]>svg.chart{flex:1 1 0;height:0;min-height:0}
+  section[aria-labelledby="res-h"]>.stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media (min-width:1000px) and (min-height:600px){
+  #pVals{font-size:.78rem;line-height:1.2}
+  section[aria-labelledby="tbl-h"] details .tablewrap{max-height:220px;overflow:auto}
+}
+@media (min-width:1000px) and (min-height:600px){
+  header.site{flex-wrap:nowrap}
+  header.site h1{white-space:nowrap;font-size:1.12rem}
+  header.site .eyebrow{font-size:.66rem;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  header.site h1{flex:none}
+  header.site nav{flex:none}
+}
 </style>
 </head>
 <body>
@@ -75,12 +146,12 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
 <header class="site">
   <p class="eyebrow">STAT C1000 · Introduction to Statistics · Module 10 (Sampling Distributions and the Central Limit Theorem)</p>
   <h1>Central Limit Theorem and Sampling Distributions</h1>
-  <p>Draw samples from a population, watch each sample mean x̄ drop into the sampling distribution, and see how that distribution becomes normal as n grows, whatever the population looks like.</p>
+  <p class="sub">Draw samples from a population, watch each sample mean x̄ drop into the sampling distribution, and see how that distribution becomes normal as n grows, whatever the population looks like.</p>
   <nav aria-label="Simulation navigation"><a href="index.html">← All STAT C1000 simulations</a></nav>
 </header>
 <main id="main">
-  <section class="card" aria-labelledby="how-h">
-    <h2 id="how-h">How to use this simulation</h2>
+  <details class="card howto">
+    <summary><h2 id="how-h">How to use this simulation</h2></summary>
     <ol>
       <li>Choose a population shape. The top chart shows the population and its exact mean μ and standard deviation σ.</li>
       <li>Choose a sample size n.</li>
@@ -88,7 +159,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
       <li>Press <strong>Draw 100</strong> or <strong>Draw 1,000</strong> to build up the sampling distribution. Compare its shape with the normal curve N(μ, σ/√n), and compare the empirical and theoretical values in the table.</li>
       <li>Repeat with a larger n. Notice that the sampling distribution gets narrower (its SD is σ/√n) and, for skewed or bimodal populations, more normal.</li>
     </ol>
-  </section>
+  </details>
 
   <section class="card" aria-labelledby="ctl-h">
     <h2 id="ctl-h">Controls</h2>
@@ -304,6 +375,15 @@ function queueSample(animate){
 let pending=false;
 function request(count,animateLast){
   if(R.busy){announce("Still drawing. Press Pause to stop, or wait for it to finish.");return;}
+  if(count>=100||R.speed==="instant"||REDUCED){
+    // Batched run: draw every sample in memory, then redraw the charts once.
+    R.clear();
+    for(let j=0;j<count;j++){const v=drawSample();const m=mean(v);means.push(m);samplesLog.push({vals:v,m});}
+    latest={vals:samplesLog[samplesLog.length-1].vals.slice(),m:samplesLog[samplesLog.length-1].m,shown:n,phase:"done"};
+    render(true);
+    announce("Drew "+count+" sample"+(count>1?"s":"")+". "+means.length+" sample means drawn so far; empirical mean of x̄ = "+f(mean(means),2)+" (μ = "+f(S().mu,2)+"); empirical SD of x̄ = "+(means.length>1?f(sampSD(means),2):"—")+" (σ/√n = "+f(S().sigma/Math.sqrt(n),2)+").");
+    return;
+  }
   for(let j=0;j<count-1;j++)queueSample(false);
   if(count>1)R.queue.push(()=>{render(false);});
   queueSample(true);
@@ -317,7 +397,7 @@ function render(final){
   const s=S();
   $("pMu").textContent=f(s.mu,2);$("pSd").textContent=f(s.sigma,2);$("pN").textContent=n;$("pK").textContent=means.length;
   $("pLast").textContent=latest?f(latest.m,2):"—";
-  $("pVals").textContent=latest?latest.vals.slice(0,latest.shown).map(v=>f(v,1)).join(", ")+(latest.shown<latest.vals.length?" …":""):"—";
+  if(!latest)$("pVals").textContent="—";else{const shownVals=latest.vals.slice(0,latest.shown);const board=window.matchMedia("(min-width:1000px) and (min-height:600px)").matches;const lim=board?4:shownVals.length;$("pVals").textContent=shownVals.slice(0,lim).map(v=>f(v,1)).join(", ")+(shownVals.length>lim?", … ("+shownVals.length+" values)":(latest.shown<latest.vals.length?" …":""));$("pVals").title=shownVals.map(v=>f(v,1)).join(", ");}
   drawPop();drawSamp();
   if(final||!R.busy)tables();
 }

@@ -67,6 +67,72 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
 .miss{color:var(--crimson);font-weight:700}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{button,select{border-color:#000}body{background:#fff}}
+
+/* ===== Classroom board (16:9 projector) layout: controls + all output on one screen ===== */
+.howto summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:28px}
+.howto summary h2{display:inline;font-size:1rem;margin:0}
+@media (min-width:1000px) and (min-height:600px){
+  html,body{height:100%}
+  body{height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:14px;line-height:1.35}
+  header.site{padding:.3rem 1rem .35rem;display:flex;align-items:baseline;gap:.9rem;flex-wrap:nowrap}
+  header.site h1{font-size:1.25rem;margin:0;white-space:nowrap}
+  header.site .eyebrow{font-size:.8rem;white-space:nowrap}
+  header.site .sub{font-size:.85rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header.site nav{margin-left:auto;white-space:nowrap;font-size:.85rem}
+  main{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:.4rem .6rem;display:grid;gap:.45rem}
+  footer.site{padding:.15rem;margin:0;font-size:.75rem}
+  footer.site p{margin:0}
+  section.card{margin:0;padding:.35rem .6rem .45rem;border-radius:8px;min-height:0;overflow:hidden}
+  h2{font-size:1rem;margin:.05rem 0 .25rem}
+  h3{font-size:.92rem;margin:.25rem 0 .15rem}
+  p{margin:.2rem 0}
+  button{min-height:34px;padding:.2rem .6rem;font-size:.9rem}
+  select,input[type=number]{min-height:34px;padding:.15rem .4rem}
+  input[type=range]{min-height:30px}
+  fieldset{padding:.1rem .5rem .25rem}
+  fieldset label{padding:.1rem 0;margin-right:.6rem}
+  .controls{gap:.35rem .6rem}
+  .btnrow{gap:.35rem}
+  .stats{gap:.3rem;margin:.2rem 0;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+  .stat{padding:.15rem .4rem}
+  .stat .k{font-size:.76rem;line-height:1.2}
+  .stat .v{font-size:1.05rem}
+  .note,.live{padding:.25rem .5rem;margin:.25rem 0;font-size:.82rem;min-height:0}
+  table{font-size:.78rem}
+  th,td{padding:.12rem .35rem}
+  caption{font-size:.8rem;margin-bottom:.15rem}
+  .legend{font-size:.76rem;margin:.15rem 0;gap:.1rem .7rem}
+  details summary{min-height:24px;padding:.1rem 0;font-size:.82rem}
+  .howto{position:relative}
+}
+
+@media (min-width:1000px) and (min-height:600px){
+  .board-hide{display:none!important}
+  svg.chart{width:100%;height:100%;min-height:0;flex:1 1 0}
+  header.site .sub{display:none}
+
+  main{grid-template-columns:300px minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}
+  .howto{grid-column:1/-1}
+  section[aria-labelledby="ctl-h"]{grid-column:1;grid-row:2;overflow:auto}
+  section[aria-labelledby="ctl-h"] fieldset label{display:block}
+  section[aria-labelledby="res-h"]{grid-column:2;grid-row:2;display:flex;flex-direction:column}
+  section[aria-labelledby="res-h"]>.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  section[aria-labelledby="tbl-h"]{grid-column:3;grid-row:2;display:flex;flex-direction:column}
+  section[aria-labelledby="tbl-h"] .tablewrap{overflow:auto;min-height:0}
+}
+.ciPair{display:contents}
+@media (min-width:1000px) and (min-height:600px){
+  .ciPair{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:.2rem;flex:1;min-height:0}
+  .ciCol{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .ciCol svg.chart{flex:1 1 0;height:0;min-height:0}
+}
+@media (min-width:1000px) and (min-height:600px){
+  header.site{flex-wrap:nowrap}
+  header.site h1{white-space:nowrap;font-size:1.12rem}
+  header.site .eyebrow{font-size:.66rem;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  header.site h1{flex:none}
+  header.site nav{flex:none}
+}
 </style>
 </head>
 <body>
@@ -75,12 +141,12 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
 <header class="site">
   <p class="eyebrow">STAT C1000 · Introduction to Statistics · Module 12 (Confidence Intervals)</p>
   <h1>Confidence Interval Capture Rate</h1>
-  <p>Draw many random samples, build a confidence interval from each one, and see what proportion of the intervals capture the true population parameter.</p>
+  <p class="sub">Draw many random samples, build a confidence interval from each one, and see what proportion of the intervals capture the true population parameter.</p>
   <nav aria-label="Simulation navigation"><a href="index.html">← All STAT C1000 simulations</a></nav>
 </header>
 <main id="main">
-  <section class="card" aria-labelledby="how-h">
-    <h2 id="how-h">How to use this simulation</h2>
+  <details class="card howto">
+    <summary><h2 id="how-h">How to use this simulation</h2></summary>
     <ol>
       <li>Choose the parameter: a population proportion p or a population mean μ.</li>
       <li>Choose the confidence level and the sample size n.</li>
@@ -89,7 +155,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
       <li>Watch the running capture percentage. In the long run it gets close to the confidence level. That is what “95% confident” means: the <em>method</em> captures the parameter in about 95% of all random samples.</li>
     </ol>
     <p class="note"><strong>Methods used:</strong> For a proportion, the interval is p̂ ± z*√[p̂(1 − p̂)/n]. For a mean, σ is treated as unknown, so the interval is x̄ ± t*·s/√n with n − 1 degrees of freedom, and samples come from a normal population with μ = 100 and σ = 15.</p>
-  </section>
+  </details>
 
   <section class="card" aria-labelledby="ctl-h">
     <h2 id="ctl-h">Controls</h2>
@@ -113,6 +179,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
         <button type="button" id="draw1">Draw 1 CI</button>
         <button type="button" id="draw25">Draw 25 CIs</button>
         <button type="button" id="draw100">Draw 100 CIs</button>
+        <button type="button" id="draw1000">Draw 1,000 CIs</button>
       </div>
       <div class="field">
         <label for="speed">Speed</label>
@@ -137,11 +204,22 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
       <div class="stat"><span class="k">Confidence level</span><span class="v" id="sConf">95%</span></div>
       <div class="stat"><span class="k" id="kCrit">Critical value z*</span><span class="v" id="sCrit">1.960</span></div>
     </div>
-    <h3 id="chart-h">Confidence intervals from repeated random samples</h3>
+    <div class="ciPair">
+    <div class="ciCol">
+    <h3 id="chart-h">Most recent confidence intervals</h3>
     <svg id="chart" class="chart" viewBox="0 0 820 420" role="img" aria-labelledby="chart-title chart-desc">
       <title id="chart-title">Horizontal confidence intervals and the true parameter line</title>
       <desc id="chart-desc">No intervals drawn yet.</desc>
     </svg>
+    </div>
+    <div class="ciCol">
+    <h3 id="map-h">Capture map: one tile per interval</h3>
+    <svg id="capMap" class="chart" viewBox="0 0 810 134" role="img" aria-labelledby="map-title map-desc">
+      <title id="map-title">Capture map with one tile for each confidence interval</title>
+      <desc id="map-desc">No intervals drawn yet.</desc>
+    </svg>
+    </div>
+    </div>
     <ul class="legend" aria-hidden="true">
       <li><svg width="50" height="14"><line x1="0" y1="7" x2="40" y2="7" stroke="#00695C" stroke-width="4"/><text x="42" y="12" font-size="12" fill="#00695C" font-weight="bold">✓</text></svg> Hit: teal solid bar with ✓</li>
       <li><svg width="50" height="14"><line x1="0" y1="7" x2="40" y2="7" stroke="#B71C1C" stroke-width="4" stroke-dasharray="6 4"/><text x="42" y="12" font-size="12" fill="#B71C1C" font-weight="bold">✕</text></svg> Miss: crimson dashed bar with ✕</li>
@@ -153,7 +231,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px
     <h2 id="tbl-h">Data summary table</h2>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Confidence intervals results table">
       <table>
-        <caption id="ciCap">Confidence intervals, most recent first (up to the last 100 shown in the chart)</caption>
+        <caption id="ciCap">Confidence intervals, most recent first (the 12 most recent)</caption>
         <thead><tr><th scope="col">Interval #</th><th scope="col" id="estHead">Sample proportion p̂</th><th scope="col">Lower limit</th><th scope="col">Upper limit</th><th scope="col" id="parHead">True p</th><th scope="col">Result</th></tr></thead>
         <tbody id="ciBody"><tr><td colspan="6">No intervals drawn yet.</td></tr></tbody>
       </table>
@@ -262,6 +340,15 @@ function addOne(){
 }
 function request(count,manual){
   if(R.busy){announce("Still drawing. Press Pause, or wait for it to finish.");return;}
+  if(count>=100||R.speed==="instant"||REDUCED){
+    // Batched run: build every interval in memory, then redraw once.
+    R.clear();
+    for(let j=0;j<count;j++)cis.push(makeCI());
+    render();
+    const k=cis.length,h=cis.filter(x=>x.hit).length;
+    announce("Drew "+count+" interval"+(count>1?"s":"")+". Capture rate: "+h+" / "+k+" = "+(100*h/k).toFixed(1)+"%. Confidence level: "+Math.round(conf*100)+"%.");
+    return;
+  }
   for(let j=0;j<count;j++)R.queue.push(addOne);
   R.queue.push(()=>{const k=cis.length,h=cis.filter(x=>x.hit).length;render();announce("Drew "+count+" interval"+(count>1?"s":"")+". Capture rate: "+h+" / "+k+" = "+(100*h/k).toFixed(1)+"%. Confidence level: "+Math.round(conf*100)+"%.");});
   if(manual){R.pause();R.stepOnce();}else R.start();
@@ -276,13 +363,38 @@ function render(){
   $("estHead").textContent=param==="p"?"Sample proportion p̂":"Sample mean x̄";
   $("parHead").textContent=param==="p"?"True p":"True μ";
   drawChart();
-  const show=cis.slice(-100);
+  drawMap();
+  const show=cis.slice(-12);
   const rows=[];for(let i=show.length-1;i>=0;i--){const c=show[i];const idx=cis.length-show.length+i+1;const r=[String(idx),f(c.est,dp()),f(c.lo,dp()),f(c.hi,dp()),param==="p"?"0.500":"100.00",c.hit?"Hit ✓":"Miss ✕"];r.headerFirst=true;rows.push(r);}
   if(rows.length)fillTable($("ciBody"),rows);else $("ciBody").innerHTML='<tr><td colspan="6">No intervals drawn yet.</td></tr>';
 }
+// Capture map: one tile per interval (up to the most recent 1,000). Teal tile with a check = hit; crimson tile with an x = miss.
+function drawMap(){
+  const svg=$("capMap");if(!svg)return;clear(svg);
+  const show=cis.slice(-1000);const k=show.length;
+  const cols=40,rows=Math.max(1,Math.ceil(Math.max(k,1)/cols));
+  const cw=20,ch=Math.min(20,400/Math.max(rows,5));
+  const W=cols*cw+10,H=Math.max(rows,5)*ch+34;
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  show.forEach((c,i)=>{
+    const col=i%cols,row=Math.floor(i/cols);
+    const x=5+col*cw,y=4+row*ch;
+    if(c.hit){
+      svg.appendChild(el("rect",{x:x+1,y:y+1,width:cw-2,height:ch-2,fill:"#D6ECE8",stroke:COL.teal,"stroke-width":1.2}));
+      if(ch>=12)svg.appendChild(el("text",{x:x+cw/2,y:y+ch*0.72,"text-anchor":"middle","font-size":Math.min(12,ch*0.7),"font-weight":700,fill:COL.teal},"✓"));
+    }else{
+      svg.appendChild(el("rect",{x:x+1,y:y+1,width:cw-2,height:ch-2,fill:"#F6D5D5",stroke:COL.crimson,"stroke-width":1.6}));
+      svg.appendChild(el("line",{x1:x+1,y1:y+ch-1,x2:x+cw-1,y2:y+1,stroke:COL.crimson,"stroke-width":1}));
+      if(ch>=12)svg.appendChild(el("text",{x:x+cw/2,y:y+ch*0.72,"text-anchor":"middle","font-size":Math.min(12,ch*0.7),"font-weight":700,fill:COL.crimson},"✕"));
+    }
+  });
+  const hits=cis.filter(c=>c.hit).length;
+  svg.appendChild(el("text",{x:W/2,y:H-8,"text-anchor":"middle","font-size":13,"font-weight":700,fill:COL.slate},k?hits.toLocaleString("en-US")+" of "+cis.length.toLocaleString("en-US")+" intervals capture the true "+(param==="p"?"p":"μ")+" = "+(100*hits/cis.length).toFixed(1)+"%":"Each tile will be one interval"));
+  setDesc("map-desc",k?k.toLocaleString("en-US")+" tiles, one per interval"+(cis.length>1000?" (most recent 1,000)":"")+". "+show.filter(c=>c.hit).length+" teal tiles with a check are hits; "+show.filter(c=>!c.hit).length+" crimson tiles with an x and a diagonal stripe are misses.":"No intervals drawn yet.");
+}
 function drawChart(){
   const svg=$("chart");clear(svg);
-  const show=cis.slice(-100);const m=show.length;
+  const show=cis.slice(-25);const m=show.length;
   const W=820,rowH=Math.max(3.2,Math.min(16,300/Math.max(m,20)));
   const H=Math.round(70+Math.max(m,1)*rowH+ (m?0:60));
   svg.setAttribute("viewBox","0 0 "+W+" "+H);
@@ -313,9 +425,10 @@ function drawChart(){
   });
   // true line on top
   svg.appendChild(el("line",{x1:X(truth()),y1:mg.t-8,x2:X(truth()),y2:axY,stroke:COL.slate,"stroke-width":3}));
+  if(cis.length>25)svg.appendChild(el("text",{x:mg.l,y:mg.t-16,"font-size":13,"font-weight":700,fill:COL.navy},"Latest 25 of "+cis.length.toLocaleString("en-US")));
   svg.appendChild(el("text",{x:X(truth()),y:mg.t-14,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},(param==="p"?"True p = 0.50":"True μ = 100")));
   if(!m)svg.appendChild(el("text",{x:W/2,y:mg.t+40,"text-anchor":"middle","font-size":15,fill:COL.slate},"Draw confidence intervals to see them here."));
-  else if(cis.length>100)svg.appendChild(el("text",{x:W-mg.r,y:mg.t-14,"text-anchor":"end","font-size":12,fill:COL.slate},"Showing the most recent 100 of "+cis.length));
+
   const k=cis.length,h=cis.filter(x=>x.hit).length;
   setDesc("chart-desc",k?k+" intervals drawn; "+h+" hits and "+(k-h)+" misses, capture percentage "+(100*h/k).toFixed(1)+"%.":"No intervals drawn yet.");
 }
@@ -327,6 +440,7 @@ $("nsel").addEventListener("change",()=>{n=+$("nsel").value;settingsChanged();})
 $("draw1").addEventListener("click",()=>request(1));
 $("draw25").addEventListener("click",()=>request(25));
 $("draw100").addEventListener("click",()=>request(100));
+$("draw1000").addEventListener("click",()=>request(1000));
 wireRunner(R,()=>{request(1,true);},()=>resetAll("Reset. All intervals cleared."));
 render();
 

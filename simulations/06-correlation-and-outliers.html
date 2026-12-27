@@ -3,462 +3,507 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Correlation by Eye and Outliers · STAT C1000 Simulation</title>
+<title>Regression Studio: Residuals, Leverage, and R² · STAT C1000 Simulation</title>
 <style>
 :root{--navy:#1F4E79;--teal:#00695C;--amber:#9A5B00;--crimson:#B71C1C;--slate:#263238;--line:#5B6B73;--bg:#F4F7FA;--card:#fff;--soft:#E8EEF4}
 *{box-sizing:border-box}
 html{font-size:100%}
-body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--slate);background:var(--bg);line-height:1.5}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--slate);background:var(--bg);line-height:1.45}
 .skip{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:.6rem 1rem;z-index:20;font-weight:700}
 .skip:focus{left:.5rem;top:.5rem}
-header.site{background:var(--navy);color:#fff;padding:1rem 1.25rem 1.1rem}
+header.site{background:var(--navy);color:#fff;padding:.8rem 1.25rem}
 header.site a{color:#fff}
-header.site h1{margin:.15rem 0 .3rem;font-size:1.7rem;line-height:1.25}
+header.site h1{margin:.1rem 0 .2rem;font-size:1.6rem;line-height:1.25}
 header.site p{margin:.2rem 0}
 .eyebrow{font-weight:700;letter-spacing:.02em}
-main{max-width:1150px;margin:0 auto;padding:.5rem 1rem 1rem}
-section.card{background:var(--card);border:1px solid #B8C4CC;border-radius:10px;padding:.9rem 1.1rem 1.1rem;margin:1rem 0}
-h2{color:var(--navy);margin:.2rem 0 .6rem;font-size:1.3rem}
-h3{color:var(--teal);margin:.8rem 0 .4rem;font-size:1.08rem}
-p{margin:.4rem 0}
+main{max-width:1200px;margin:0 auto;padding:.5rem 1rem 1rem}
+section.card{background:var(--card);border:1px solid #B8C4CC;border-radius:10px;padding:.8rem 1rem;margin:.8rem 0}
+h2{color:var(--navy);margin:.1rem 0 .4rem;font-size:1.2rem}
+h3{color:var(--teal);margin:.5rem 0 .3rem;font-size:1.02rem}
+p{margin:.35rem 0}
 button,select,input[type=number],input[type=range]{font:inherit}
-button{min-height:44px;padding:.4rem .9rem;border-radius:8px;border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+button{min-height:44px;padding:.35rem .8rem;border-radius:8px;border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
 button.secondary{background:#fff;color:var(--navy)}
 button.warn{background:#fff;color:var(--crimson);border-color:var(--crimson)}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 button:hover{filter:brightness(1.1)}
 button:disabled{background:#E0E4E8;border-color:#5B6B73;color:#3E4C54;cursor:not-allowed;filter:none}
-select,input[type=number]{min-height:44px;padding:.3rem .5rem;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--slate)}
-select{max-width:100%}
-.field{max-width:100%;min-width:0}
-input[type=range]{min-height:44px;accent-color:var(--navy);width:min(100%,320px)}
-input[type=radio],input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--navy);vertical-align:middle}
+select,input[type=number]{min-height:44px;padding:.3rem .5rem;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--slate);max-width:100%}
+input[type=range]{min-height:36px;accent-color:var(--navy);width:100%}
+input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--navy);vertical-align:middle}
 :focus-visible{outline:3px solid #9A5B00;outline-offset:3px;box-shadow:0 0 0 3px #fff}
 header.site :focus-visible{outline-color:#FFD180;box-shadow:0 0 0 3px #1F4E79}
-.controls{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:flex-end}
-.field{display:flex;flex-direction:column;gap:.2rem}
+.field{display:flex;flex-direction:column;gap:.15rem;min-width:0}
 .field label,legend{font-weight:700}
-fieldset{border:2px solid #B8C4CC;border-radius:8px;padding:.3rem .8rem .5rem;margin:0}
-fieldset label{margin-right:.8rem;display:inline-block;padding:.25rem 0}
-.btnrow{display:flex;flex-wrap:wrap;gap:.5rem}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin:.5rem 0}
-.stat{border:2px solid #B8C4CC;border-radius:8px;padding:.5rem .7rem;background:#F8FBFD}
-.stat .k{display:block;font-size:.92rem}
-.stat .v{display:block;font-size:1.35rem;font-weight:800;color:var(--navy)}
+fieldset{border:2px solid #B8C4CC;border-radius:8px;padding:.25rem .6rem .45rem;margin:0 0 .5rem}
+.btnrow{display:flex;flex-wrap:wrap;gap:.4rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.4rem;margin:.3rem 0}
+.stat{border:2px solid #B8C4CC;border-radius:8px;padding:.25rem .5rem;background:#F8FBFD}
+.stat .k{display:block;font-size:.85rem}
+.stat .v{display:block;font-size:1.25rem;font-weight:800;color:var(--navy)}
 .stat.emph{border-color:var(--teal);border-width:3px}
 .stat.emph .v{color:var(--teal)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px, 100%), 1fr));gap:1rem}
-.note{border-left:6px solid var(--amber);background:#FFF8EE;padding:.5rem .8rem;margin:.6rem 0}
-.live{border-left:6px solid var(--teal);background:#F1FAF8;padding:.5rem .8rem;margin:.6rem 0;min-height:2.4rem}
+.note{border-left:6px solid var(--amber);background:#FFF8EE;padding:.4rem .7rem;margin:.4rem 0}
+.live{border-left:6px solid var(--teal);background:#F1FAF8;padding:.4rem .7rem;margin:.4rem 0}
 .live::before{content:"Status: ";font-weight:700}
-.tablewrap{overflow-x:auto;margin:.5rem 0}
+.tablewrap{overflow-x:auto;margin:.3rem 0}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-caption{text-align:left;font-weight:700;color:var(--navy);margin-bottom:.35rem}
-th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;vertical-align:top}
+caption{text-align:left;font-weight:700;color:var(--navy);margin-bottom:.25rem}
+th,td{border:1px solid var(--line);padding:.2rem .4rem;text-align:left}
 thead th{background:var(--navy);color:#fff}
 tbody th{background:var(--soft);color:var(--slate)}
-tbody tr:nth-child(even) td{background:#F6F8FA}
-.chart{width:100%;height:auto;display:block;background:#fff}
-.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;list-style:none;padding:0;margin:.4rem 0;font-size:.95rem}
-.legend li{display:flex;align-items:center;gap:.4rem}
-.sw{display:inline-block;width:34px;height:0;border-top:4px solid var(--navy);vertical-align:middle}
-footer.site{text-align:center;padding:1rem;border-top:2px solid var(--navy);margin-top:1rem;background:#fff}
-details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px;padding:.3rem 0}
-.hit{color:var(--teal);font-weight:700}
-.miss{color:var(--crimson);font-weight:700}
+.chart{width:100%;height:auto;display:block;background:#fff;touch-action:none}
+.legend{display:flex;flex-wrap:wrap;gap:.2rem 1rem;list-style:none;padding:0;margin:.3rem 0;font-size:.9rem}
+.legend li{display:flex;align-items:center;gap:.35rem}
+footer.site{text-align:center;padding:.8rem;border-top:2px solid var(--navy);margin-top:.8rem;background:#fff}
+details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:28px}
+.howto summary h2{display:inline;font-size:1rem;margin:0}
+.pt{cursor:grab}
+.bar{height:14px;background:var(--navy);border-radius:3px}
+.bar.cmp{background:var(--amber)}
+.barwrap{background:#E8EEF4;border:1px solid #5B6B73;border-radius:3px;flex:1}
+.barrow{display:flex;align-items:center;gap:.4rem;font-size:.85rem;margin:.15rem 0}
+.barrow .lbl{width:8.5em;flex:none}
+.nudge{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;max-width:220px}
+.nudge button{min-height:36px;padding:.1rem}
+.nudge{grid-template-columns:repeat(4,1fr);max-width:none}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media print{button,select{border-color:#000}body{background:#fff}}
-
-.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-[role=tab][aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
-[role=tab][aria-selected=false]{background:#fff;color:var(--navy)}
-[role=tabpanel]{padding-top:.6rem}
-.outlier{cursor:grab}
-.outkey{display:inline-block;margin:.3rem 0 .2rem;padding:.55rem .9rem;border:2px solid var(--navy);border-radius:8px;background:#fff;color:var(--slate);cursor:default}
-.outkey strong{color:var(--navy)}
-#outKeyPos{font-variant-numeric:tabular-nums}
+@media (min-width:1000px) and (min-height:600px){
+  html,body{height:100%}
+  body{height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:14px;line-height:1.3}
+  header.site{padding:.3rem 1rem .35rem;display:flex;align-items:baseline;gap:.9rem}
+  header.site h1{font-size:1.25rem;margin:0;white-space:nowrap}
+  header.site .eyebrow{font-size:.8rem;white-space:nowrap}
+  header.site .sub{display:none}
+  header.site nav{margin-left:auto;white-space:nowrap;font-size:.85rem}
+  main{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:.4rem .6rem;display:grid;gap:.45rem;grid-template-columns:300px minmax(0,1fr) 350px;grid-template-rows:auto minmax(0,1fr)}
+  footer.site{padding:.15rem;margin:0;font-size:.75rem}
+  footer.site p{margin:0}
+  section.card,details.card{margin:0;padding:.35rem .6rem .45rem;border-radius:8px;min-height:0}
+  .howto{grid-column:1/-1}
+  h2{font-size:1rem;margin:.05rem 0 .25rem}
+  h3{font-size:.9rem;margin:.2rem 0 .15rem}
+  button{min-height:32px;padding:.15rem .5rem;font-size:.85rem}
+  select,input[type=number]{min-height:32px;padding:.1rem .35rem}
+  fieldset{margin:0 0 .35rem}
+  #controls{grid-column:1;grid-row:2;overflow:auto}
+  #plotCard{grid-column:2;grid-row:2;display:flex;flex-direction:column;overflow:hidden}
+  #plotCard svg.chart{flex:1 1 0;height:0;min-height:0}
+  #outCard{grid-column:3;grid-row:2;overflow:auto}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
+  .stat .k{font-size:.74rem;line-height:1.15}
+  .stat .v{font-size:1.05rem}
+  .note,.live{padding:.25rem .5rem;margin:.25rem 0;font-size:.8rem}
+  table{font-size:.76rem}
+  th,td{padding:.1rem .3rem}
+  .legend{font-size:.74rem}
+  .presetgrid{display:grid;grid-template-columns:1fr 1fr;gap:.3rem}
+  .presetgrid button{text-align:left}
+  #dataDetails .tablewrap{max-height:180px;overflow:auto}
+}
+@media (min-width:1000px) and (min-height:600px){
+  #controls fieldset{padding:.05rem .45rem .3rem}
+  #controls legend{font-size:.82rem}
+  #controls .btnrow{gap:.25rem}
+  #controls{font-size:.86rem}
+}
+@media (min-width:1000px) and (min-height:600px){
+  #controls .selrow{display:flex;flex-direction:row;align-items:center;gap:.35rem;flex-wrap:nowrap}
+  #controls .selrow select{flex:1;min-width:0}
+  #controls .field.selrow label{flex:none}
+  #controls .nudge{margin-top:.25rem!important}
+  #controls input[type=range]{min-height:24px}
+}
+@media (min-width:1000px) and (min-height:600px){
+  #controls button{min-height:28px}
+  #controls fieldset{margin-bottom:.22rem}
+  #controls .nudge button{min-height:26px}
+  #plotCard .legend{font-size:.7rem;margin:.1rem 0}
+}
+@media (min-width:1000px) and (min-height:600px){
+  header.site{flex-wrap:nowrap}
+  header.site h1{white-space:nowrap;font-size:1.12rem}
+  header.site .eyebrow{font-size:.66rem;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  header.site h1{flex:none}
+  header.site nav{flex:none}
+}
 </style>
 </head>
 <body>
-
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site">
   <p class="eyebrow">STAT C1000 · Introduction to Statistics · Module 11 (Correlation and Regression)</p>
-  <h1>Correlation by Eye and Influential Outliers</h1>
-  <p>Practice estimating the correlation coefficient r from scatterplots, then move an outlier and watch r, r², and the regression line change.</p>
+  <h1>Regression Studio: Residuals, Leverage, and R²</h1>
+  <p class="sub">Build and reshape a scatterplot, see the squared residuals that least squares minimizes, challenge the least-squares line with your own line, and test which unusual points really move the line.</p>
   <nav aria-label="Simulation navigation"><a href="index.html">← All STAT C1000 simulations</a></nav>
 </header>
 <main id="main">
-  <section class="card" aria-labelledby="how-h">
-    <h2 id="how-h">How to use this simulation</h2>
-    <ul>
-      <li><strong>Tab 1, Guess the Correlation:</strong> look at the scatterplot, estimate r, and submit your guess. You score points when your guess is within 0.10 of the true r.</li>
-      <li><strong>Tab 2, Move an Outlier:</strong> move the highlighted outlier with the mouse, with the arrow keys, or with the x and y sliders, and watch how r, r², the slope, and the intercept change.</li>
+  <details class="card howto">
+    <summary><h2 id="how-h">How to use this simulation</h2></summary>
+    <ol>
+      <li>Pick a <strong>starting pattern</strong>, or press <strong>Clear all points</strong> and click on the plot to place your own points.</li>
+      <li>Choose what a click or tap on the plot does: <strong>Add a point</strong>, <strong>Select a point</strong>, or <strong>Delete a point</strong>. Drag any point to move it.</li>
+      <li>Keyboard: choose a point in <strong>Selected point</strong>, then use the arrow buttons or the arrow keys while focus is on the plot or on a nudge button. Each press moves the point by 0.1 (hold Shift for 0.5). You can also type exact x and y values.</li>
+      <li>Each residual is drawn as a vertical segment, and the <strong>square built on that residual</strong> has area equal to the squared residual. The least-squares line is the line with the smallest total square area (SSE).</li>
+      <li>Turn on <strong>Challenge line</strong> and change its slope and intercept. Its SSE is always larger than the least-squares SSE.</li>
+      <li>Compare the <strong>vertical outlier</strong> preset with the <strong>high-leverage</strong> presets to see why leverage, not just residual size, decides whether a point is influential.</li>
+    </ol>
+    <p class="note"><strong>Key idea:</strong> r measures the strength and direction of a <em>linear</em> pattern. R² = r² is the fraction of the variation in y that the least-squares line explains. A curved pattern can have r near 0 even when y depends strongly on x.</p>
+  </details>
+
+  <section class="card" id="controls" aria-labelledby="ctl-h">
+    <h2 id="ctl-h">Controls</h2>
+    <fieldset>
+      <legend>Starting pattern</legend>
+      <div class="btnrow presetgrid" role="group" aria-label="Starting pattern presets">
+        <button type="button" class="secondary" id="pLinear" aria-pressed="true">Linear trend</button>
+        <button type="button" class="secondary" id="pOutlier" aria-pressed="false">Vertical outlier</button>
+        <button type="button" class="secondary" id="pLevInf" aria-pressed="false">High leverage, influential</button>
+        <button type="button" class="secondary" id="pLevNot" aria-pressed="false">High leverage, not influential</button>
+        <button type="button" class="secondary" id="pCurve0" aria-pressed="false">Curved trap: r ≈ 0</button>
+        <button type="button" class="secondary" id="pCurveHi" aria-pressed="false">Curved, yet r is high</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>When I click the plot</legend>
+      <div class="btnrow" role="group" aria-label="Click action">
+        <button type="button" class="secondary" id="mAdd" aria-pressed="true">Add a point</button>
+        <button type="button" class="secondary" id="mSelect" aria-pressed="false">Select a point</button>
+        <button type="button" class="secondary" id="mDelete" aria-pressed="false">Delete a point</button>
+      </div>
+    </fieldset>
+    <div class="btnrow" role="group" aria-label="Display options">
+      <label><input type="checkbox" id="showSq" checked> Show residual squares</label>
+      <label><input type="checkbox" id="showCmp"> Challenge line (your own line)</label>
+    </div>
+    <div id="cmpFields" hidden>
+      <div class="field"><label for="cmpSlope">Challenge line slope: <span id="cmpSlopeV">0.00</span></label><input type="range" id="cmpSlope" min="-15" max="15" step="0.1" value="0"></div>
+      <div class="field"><label for="cmpInt">Challenge line intercept: <span id="cmpIntV">50.0</span></label><input type="range" id="cmpInt" min="-40" max="120" step="0.5" value="50"></div>
+    </div>
+    <fieldset>
+      <legend>Selected point</legend>
+      <div class="field selrow">
+        <label for="ptSel">Point</label>
+        <select id="ptSel"><option value="">No point selected</option></select>
+      </div>
+      <div class="btnrow selrow" style="margin-top:.3rem">
+        <div class="field"><label for="ptX">x</label><input type="number" id="ptX" step="0.1" min="0" max="12" style="width:5.5em" disabled></div>
+        <div class="field"><label for="ptY">y</label><input type="number" id="ptY" step="0.5" min="0" max="100" style="width:5.5em" disabled></div>
+        <button type="button" class="warn" id="delSel" disabled>Delete point</button>
+      </div>
+      <div class="nudge" role="group" aria-label="Move the selected point" style="margin-top:.3rem">
+        <button type="button" class="secondary" id="nLeft" disabled>← Left</button><button type="button" class="secondary" id="nUp" disabled>↑ Up</button><button type="button" class="secondary" id="nDown" disabled>↓ Down</button><button type="button" class="secondary" id="nRight" disabled>Right →</button>
+      </div>
+    </fieldset>
+    <div class="btnrow">
+      <button type="button" class="secondary" id="restoreBtn">Restore pattern</button>
+      <button type="button" class="warn" id="clearBtn">Clear all points</button>
+    </div>
+  </section>
+
+  <section class="card" id="plotCard" aria-labelledby="plot-h">
+    <h2 id="plot-h">Scatterplot with least-squares line and residual squares</h2>
+    <svg id="plot" class="chart" viewBox="0 0 760 520" role="img" tabindex="0" aria-labelledby="plot-title plot-desc">
+      <title id="plot-title">Scatterplot of quiz score versus practice problems, with the least-squares line</title>
+      <desc id="plot-desc">No points yet.</desc>
+    </svg>
+    <ul class="legend" aria-hidden="true">
+      <li><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="#1F4E79"/></svg> Data point (circle)</li>
+      <li><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="#1F4E79" stroke="#9A5B00" stroke-width="3"/></svg> Selected point (amber ring)</li>
+      <li><svg width="18" height="18"><path d="M9 1 L17 9 L9 17 L1 9 Z" fill="#B71C1C"/></svg> Added special point (crimson diamond)</li>
+      <li><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#00695C" stroke-width="3"/></svg> Least-squares line</li>
+      <li><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#9A5B00" stroke-width="3" stroke-dasharray="7 4"/></svg> Challenge line (amber dashed)</li>
+      <li><svg width="18" height="18"><rect x="2" y="2" width="14" height="14" fill="#D6ECE8" stroke="#00695C"/></svg> Residual square (area = residual²)</li>
     </ul>
-    <p>To switch tabs, click a tab or focus the tab list and use the Left and Right arrow keys.</p>
+    <p id="live" class="live" aria-live="polite">Linear trend loaded. Click the plot to add a point, or drag a point to move it.</p>
   </section>
 
-  <section class="card" aria-labelledby="tabs-h">
-    <h2 id="tabs-h" class="vh">Activities</h2>
-    <div role="tablist" aria-label="Correlation activities" class="btnrow">
-      <button type="button" role="tab" id="tab1" aria-controls="panel1" aria-selected="true" tabindex="0">Tab 1: Guess the Correlation</button>
-      <button type="button" role="tab" id="tab2" aria-controls="panel2" aria-selected="false" tabindex="-1" class="secondary">Tab 2: Move an Outlier</button>
+  <section class="card" id="outCard" aria-labelledby="out-h">
+    <h2 id="out-h">What the line and the points tell us</h2>
+    <div class="stats">
+      <div class="stat emph"><span class="k">Correlation r</span><span class="v" id="sR">—</span></div>
+      <div class="stat emph"><span class="k">R² = r²</span><span class="v" id="sR2">—</span></div>
+      <div class="stat"><span class="k">Points n</span><span class="v" id="sN">0</span></div>
+      <div class="stat"><span class="k">Slope b₁</span><span class="v" id="sB1">—</span></div>
+      <div class="stat"><span class="k">Intercept b₀</span><span class="v" id="sB0">—</span></div>
+      <div class="stat"><span class="k">Least-squares SSE</span><span class="v" id="sSSE">—</span></div>
     </div>
-
-    <div role="tabpanel" id="panel1" aria-labelledby="tab1" tabindex="0">
-      <h3 id="g-h">Guess the correlation r</h3>
-      <p>The correlation coefficient r is between −1 and +1. The sign tells the direction, and the size tells the strength of the linear pattern.</p>
-      <svg id="guessChart" class="chart" viewBox="0 0 640 420" role="img" aria-labelledby="guess-title guess-desc">
-        <title id="guess-title">Scatterplot for the guessing game</title>
-        <desc id="guess-desc">Scatterplot.</desc>
-      </svg>
-      <details>
-        <summary>Need help seeing the plot? Show a text summary of the pattern</summary>
-        <p id="patternSummary"></p>
-      </details>
-      <div class="controls">
-        <div class="field">
-          <label for="guessSlider">Your guess for r: <output id="guessOut" for="guessSlider">0.00</output></label>
-          <input type="range" id="guessSlider" min="-1" max="1" step="0.01" value="0">
-        </div>
-        <div class="field">
-          <label for="guessNum">Or type your guess (−1 to 1)</label>
-          <input type="number" id="guessNum" min="-1" max="1" step="0.01" value="0">
-        </div>
-        <div class="btnrow">
-          <button type="button" id="submitGuess">Submit Guess</button>
-          <button type="button" class="secondary" id="nextRound">Next Round</button>
-          <button type="button" class="warn" id="resetGame">Reset Game</button>
-        </div>
-      </div>
-      <p id="live" class="live" aria-live="polite">Round 1. Look at the scatterplot and guess r.</p>
-      <div class="stats">
-        <div class="stat"><span class="k">Round</span><span class="v" id="gRound">1</span></div>
-        <div class="stat"><span class="k">Score (within 0.10)</span><span class="v" id="gScore">0</span></div>
-        <div class="stat"><span class="k">Current streak</span><span class="v" id="gStreak">0</span></div>
-        <div class="stat"><span class="k">Best streak</span><span class="v" id="gBest">0</span></div>
-        <div class="stat emph"><span class="k">Actual r (after submitting)</span><span class="v" id="gActual">?</span></div>
-        <div class="stat"><span class="k">Your error (guess − r)</span><span class="v" id="gErr">—</span></div>
-      </div>
-      <div class="tablewrap" tabindex="0" role="region" aria-label="Guessing game history table">
+    <p id="equation" style="font-weight:700;margin:.1rem 0">ŷ = —</p>
+    <div id="sseBars" aria-hidden="true"></div>
+    <p class="note" id="prompt"></p>
+    <div id="levBox" hidden>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Effect of the special point table">
         <table>
-          <caption>Guessing game history</caption>
-          <thead><tr><th scope="col">Round</th><th scope="col">Your guess</th><th scope="col">Actual r</th><th scope="col">Error</th><th scope="col">Within 0.10?</th></tr></thead>
-          <tbody id="gameBody"><tr><td colspan="5">No guesses yet.</td></tr></tbody>
-        </table>
-      </div>
-      <details>
-        <summary>Show the data points for this round as a table</summary>
-        <div class="tablewrap" tabindex="0" role="region" aria-label="Current scatterplot data points table">
-          <table>
-            <caption>Data points in the current scatterplot</caption>
-            <thead><tr><th scope="col">Point</th><th scope="col">x</th><th scope="col">y</th></tr></thead>
-            <tbody id="guessData"></tbody>
-          </table>
-        </div>
-      </details>
-    </div>
-
-    <div role="tabpanel" id="panel2" aria-labelledby="tab2" tabindex="0" hidden>
-      <h3 id="o-h">Move an outlier</h3>
-      <p>The navy circles are the base data (20 points). The amber diamond labeled “Outlier” can be moved. Drag it with the mouse or touch, focus the “Move the outlier” keyboard control below the plot and press the arrow keys (hold Shift for bigger moves), or use the sliders.</p>
-      <div class="controls">
-        <fieldset>
-          <legend>Show</legend>
-          <label><input type="checkbox" id="showBase"> Also show the regression line without the outlier (teal dashed)</label>
-        </fieldset>
-        <button type="button" class="warn" id="resetOut">Reset Outlier</button>
-      </div>
-      <svg id="outChart" class="chart" viewBox="0 0 680 460" role="img" aria-labelledby="out-title out-desc" style="touch-action:none">
-        <title id="out-title">Scatterplot with a movable outlier and regression line</title>
-        <desc id="out-desc">Scatterplot with outlier.</desc>
-      </svg>
-      <p id="outKeyHelp" class="note">Keyboard: focus the control below, then use the Left/Right arrow keys to change x and the Up/Down arrow keys to change y. Hold Shift for bigger moves of 0.5.</p>
-      <div id="outKey" class="outkey" tabindex="0" role="group" aria-roledescription="outlier mover" aria-labelledby="outKeyLabel outKeyPos" aria-describedby="outKeyHelp"><strong id="outKeyLabel">Move the outlier</strong> · <span id="outKeyPos">x = 5.0, y = 5.0</span></div>
-      <div class="controls">
-        <div class="field"><label for="oxSlider">Outlier x: <output id="oxOut" for="oxSlider"></output></label><input type="range" id="oxSlider" min="0" max="10" step="0.1" value="5"></div>
-        <div class="field"><label for="oySlider">Outlier y: <output id="oyOut" for="oySlider"></output></label><input type="range" id="oySlider" min="0" max="10" step="0.1" value="5"></div>
-      </div>
-      <p id="live2" class="live" aria-live="polite">Outlier placed at x = 5.0, y = 5.0.</p>
-      <div class="stats">
-        <div class="stat emph"><span class="k">Correlation r (with outlier)</span><span class="v" id="oR">—</span></div>
-        <div class="stat"><span class="k">r² (with outlier)</span><span class="v" id="oR2">—</span></div>
-        <div class="stat"><span class="k">Slope b₁</span><span class="v" id="oB1">—</span></div>
-        <div class="stat"><span class="k">Intercept b₀</span><span class="v" id="oB0">—</span></div>
-        <div class="stat"><span class="k">Regression equation</span><span class="v" id="oEq" style="font-size:1.05rem">—</span></div>
-      </div>
-      <div class="tablewrap" tabindex="0" role="region" aria-label="Regression results with and without outlier table">
-        <table>
-          <caption>Comparison of the regression results with and without the outlier</caption>
-          <thead><tr><th scope="col">Statistic</th><th scope="col">Without the outlier (20 points)</th><th scope="col">With the outlier (21 points)</th></tr></thead>
-          <tbody id="cmpOut"></tbody>
+          <caption>Least-squares results with and without the special point</caption>
+          <thead><tr><th scope="col">Statistic</th><th scope="col">Without</th><th scope="col">With</th></tr></thead>
+          <tbody id="levBody"></tbody>
         </table>
       </div>
     </div>
-  </section>
-
-  <section class="card" aria-labelledby="speed-h">
-    <h2 id="speed-h">Animation and step controls</h2>
-    <p>This activity is driven by your guesses and by moving the outlier, so nothing animates on its own. The controls below are included for consistency: <strong>Step</strong> moves to the next round in Tab 1 or nudges the outlier to the right in Tab 2, and <strong>Reset</strong> resets the current tab.</p>
-    <div class="controls">
-      <div class="field">
-        <label for="speed">Speed</label>
-        <select id="speed"><option value="slow">Slow</option><option value="medium" selected>Medium</option><option value="fast">Fast</option><option value="instant">Instant</option></select>
+    <details id="dataDetails">
+      <summary>Show the data points and residuals as a table</summary>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Data points and residuals table">
+        <table>
+          <caption>Points, predicted values, and residuals</caption>
+          <thead><tr><th scope="col">Point</th><th scope="col">x</th><th scope="col">y</th><th scope="col">ŷ</th><th scope="col">Residual</th></tr></thead>
+          <tbody id="dataBody"></tbody>
+        </table>
       </div>
-      <div class="btnrow">
-        <button type="button" class="secondary" id="pauseBtn" aria-pressed="false">Pause</button>
-        <button type="button" class="secondary" id="stepBtn">Step</button>
-        <button type="button" class="warn" id="resetBtn">Reset</button>
-      </div>
-    </div>
+    </details>
   </section>
 </main>
 <footer class="site"><p>© 2027 Christopher A. Frederick. Licensed under CC BY 4.0. Built for STAT C1000.</p></footer>
-
 <script>
 "use strict";
-
-const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const SVGNS = "http://www.w3.org/2000/svg";
-const COL = {navy:"#1F4E79",teal:"#00695C",amber:"#9A5B00",crimson:"#B71C1C",slate:"#263238",grid:"#C5D0D6",line:"#5B6B73"};
-const $ = (id) => document.getElementById(id);
-function el(tag, attrs, text){const e=document.createElementNS(SVGNS,tag);for(const k in (attrs||{})) e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}
-// Clears a node's children, but keeps any <title> and <desc> so chart SVGs keep their accessible name and description after every redraw.
+const SVGNS="http://www.w3.org/2000/svg";
+const COL={navy:"#1F4E79",teal:"#00695C",amber:"#9A5B00",crimson:"#B71C1C",slate:"#263238",grid:"#C5D0D6"};
+const $=id=>document.getElementById(id);
+function el(tag,attrs,text){const e=document.createElementNS(SVGNS,tag);for(const k in (attrs||{}))e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}
 function clear(node){for(const c of Array.from(node.childNodes)){const t=(c.localName||"").toLowerCase();if(c.nodeType===1&&(t==="title"||t==="desc"))continue;node.removeChild(c);}}
-function mean(a){return a.reduce((s,v)=>s+v,0)/a.length;}
-function popSD(a){const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length);}
-function sampSD(a){if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/(a.length-1));}
-function f(x,d){return (x==null||Number.isNaN(x))?"—":Number(x).toFixed(d==null?3:d);}
-function sgn(x,d){if(x==null||Number.isNaN(x))return "—";const v=Number(x).toFixed(d==null?3:d);return (Number(v)>0?"+":"")+v;}
-function randInt(n){return Math.floor(Math.random()*n);}
-function normal(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
-function binom(n,p){let x=0;for(let i=0;i<n;i++)if(Math.random()<p)x++;return x;}
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=randInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
-function announce(msg){const live=$("live");if(!live)return;live.textContent="";setTimeout(()=>{live.textContent=msg;},40);}
-function niceStep(range,target){const raw=range/target;const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;const s=m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10;return s*p;}
-function ticks(lo,hi,target){const st=niceStep(hi-lo,target||6);const out=[];for(let t=Math.ceil(lo/st-1e-9)*st;t<=hi+1e-9;t+=st)out.push(Math.abs(t)<1e-12?0:t);return {st,out};}
-function fmtTick(v,st){const d=st>=1?0:st>=0.1?1:st>=0.01?2:3;return v.toFixed(d);}
-// Generic axis frame. Returns scale functions.
-function frame(svg,W,H,m,xr,yr,opt){
-  opt=opt||{};
-  const X=(x)=>m.l+(x-xr[0])/(xr[1]-xr[0])*(W-m.l-m.r);
-  const Y=(y)=>H-m.b-(y-yr[0])/(yr[1]-yr[0])*(H-m.t-m.b);
-  svg.appendChild(el("line",{x1:m.l,y1:H-m.b,x2:W-m.r,y2:H-m.b,stroke:COL.slate,"stroke-width":1.5}));
-  svg.appendChild(el("line",{x1:m.l,y1:m.t,x2:m.l,y2:H-m.b,stroke:COL.slate,"stroke-width":1.5}));
-  const tx=opt.xticks||ticks(xr[0],xr[1],opt.nxt||7);
-  for(const t of tx.out){const x=X(t);svg.appendChild(el("line",{x1:x,y1:H-m.b,x2:x,y2:H-m.b+5,stroke:COL.slate}));
-    svg.appendChild(el("text",{x:x,y:H-m.b+20,"text-anchor":"middle","font-size":13,fill:COL.slate},opt.xfmt?opt.xfmt(t):fmtTick(t,tx.st)));
-    if(opt.xgrid)svg.appendChild(el("line",{x1:x,y1:m.t,x2:x,y2:H-m.b,stroke:COL.grid,"stroke-width":1}));}
-  const ty=opt.yticks||ticks(yr[0],yr[1],opt.nyt||5);
-  for(const t of ty.out){const y=Y(t);svg.appendChild(el("line",{x1:m.l-5,y1:y,x2:m.l,y2:y,stroke:COL.slate}));
-    svg.appendChild(el("text",{x:m.l-8,y:y+4,"text-anchor":"end","font-size":13,fill:COL.slate},opt.yfmt?opt.yfmt(t):fmtTick(t,ty.st)));
-    svg.appendChild(el("line",{x1:m.l,y1:y,x2:W-m.r,y2:y,stroke:COL.grid,"stroke-width":1}));}
-  if(opt.xlab)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:H-6,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},opt.xlab));
-  if(opt.ylab)svg.appendChild(el("text",{transform:"rotate(-90 16 "+((m.t+H-m.b)/2)+")",x:16,y:(m.t+H-m.b)/2,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL.slate},opt.ylab));
-  if(opt.title)svg.appendChild(el("text",{x:(m.l+W-m.r)/2,y:m.t-10,"text-anchor":"middle","font-size":15,"font-weight":700,fill:COL.navy},opt.title));
-  return {X,Y};
+function announce(msg){const l=$("live");l.textContent="";setTimeout(()=>{l.textContent=msg;},40);}
+const f=(x,d)=>Number.isFinite(x)?x.toFixed(d==null?2:d):"—";
+const XR=[0,12], YR=[0,100];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+// Deterministic starting patterns. x = practice problems completed (0–12), y = quiz score (0–100).
+function baseLinear(){
+  const xs=[1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9];
+  const noise=[3,-4,2,5,-3,-6,4,1,-2,6,-5,3,-1,4,-4,2,-3];
+  return xs.map((x,i)=>({x,y:clamp(Math.round(22+6.2*x+noise[i]),0,100),special:false}));
 }
-function setDesc(id,text){const d=$(id);if(d)d.textContent=text;}
-function fillTable(tbody,rows){clear(tbody);for(const r of rows){const tr=document.createElement("tr");r.forEach((c,i)=>{const cell=document.createElement(i===0&&r.headerFirst?"th":"td");if(i===0&&r.headerFirst)cell.setAttribute("scope","row");cell.textContent=c;tr.appendChild(cell);});tbody.appendChild(tr);}}
-// Animation runner shared by all simulations.
-class Runner{
-  constructor(delays){this.delays=delays;this.speed=REDUCED?"instant":"medium";this.paused=false;this.queue=[];this.timer=null;this.onIdle=null;this.override=null;}
-  get busy(){return this.queue.length>0||this.timer!=null;}
-  delay(){const s=this.override||this.speed;return s==="instant"?0:this.delays[s];}
-  clear(){this.queue=[];this.override=null;if(this.timer){clearTimeout(this.timer);this.timer=null;}}
-  pause(){this.paused=true;if(this.timer){clearTimeout(this.timer);this.timer=null;}this.sync();}
-  resume(){this.paused=false;this.sync();this.pump();}
-  stepOnce(){this.pause();if(this.queue.length){const fn=this.queue.shift();fn();}if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();}this.sync();}
-  pump(){
-    if(this.paused)return;
-    if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();this.sync();return;}
-    const d=this.delay();
-    if(d===0){let guard=0;while(this.queue.length&&!this.paused&&guard++<200000){const fn=this.queue.shift();fn();}
-      if(!this.queue.length){this.override=null;if(this.onIdle)this.onIdle();}this.sync();return;}
-    this.timer=setTimeout(()=>{this.timer=null;if(this.paused)return;const fn=this.queue.shift();if(fn)fn();this.pump();},d);
+const PRESETS={
+  linear:{label:"Linear trend",pts:()=>baseLinear(),prompt:"A clear upward linear trend. Each residual square shows how much that point misses the line. R² tells you the fraction of the variation in quiz scores that the line explains; the rest is leftover scatter, the SSE."},
+  outlier:{label:"Vertical outlier",pts:()=>baseLinear().concat([{x:5,y:8,special:true}]),prompt:"The crimson diamond has an ordinary x value (near the middle), so it has low leverage. It has a huge residual, but it mostly shifts the line down a little rather than tilting it. Check the table: the slope barely changes."},
+  levInf:{label:"High leverage, influential",pts:()=>baseLinear().concat([{x:11.5,y:20,special:true}]),prompt:"The crimson diamond has an unusual x value, far to the right, so it has high leverage, and it sits far from the pattern. High leverage plus a large residual makes it influential: it pulls the slope down sharply. Compare with the vertical outlier."},
+  levNot:{label:"High leverage, not influential",pts:()=>baseLinear().concat([{x:11.5,y:93,special:true}]),prompt:"This crimson diamond also has high leverage (unusual x), but it follows the linear pattern. High leverage alone does not make a point influential. Compare the slope with and without it."},
+  curve0:{label:"Curved trap: r ≈ 0",pts:()=>{const xs=[0.5,1.5,2.5,3.5,4.5,5.5,6,6.5,7.5,8.5,9.5,10.5,11.5];return xs.map(x=>({x,y:clamp(Math.round(15+3.2*x*(12-x)/3+ (Math.round(x*7)%3)-1),0,100),special:false}));},prompt:"Scores rise and then fall, a strong curved relationship. Because r only measures linear association, r and R² are near 0. A correlation near 0 does not mean there is no relationship: always look at the scatterplot."},
+  curveHi:{label:"Curved, yet r is high",pts:()=>{const xs=[0.5,1.5,2.5,3.5,4.5,5.5,6.5,7.5,8.5,9.5,10.5,11.5];return xs.map(x=>({x,y:clamp(Math.round(8+0.62*x*x),0,100),special:false}));},prompt:"r is high, but the residual squares show a pattern: points are above the line at both ends and below it in the middle. A high r does not prove the relationship is linear. Look at the residuals."}
+};
+let preset="linear", pts=[], selected=-1, mode="add";
+let cmp={slope:0,intercept:50};
+
+function fit(data){
+  const n=data.length;
+  if(n<2)return null;
+  const mx=data.reduce((s,p)=>s+p.x,0)/n, my=data.reduce((s,p)=>s+p.y,0)/n;
+  let sxx=0,syy=0,sxy=0;
+  for(const p of data){sxx+=(p.x-mx)**2;syy+=(p.y-my)**2;sxy+=(p.x-mx)*(p.y-my);}
+  if(sxx===0)return null;
+  const b1=sxy/sxx, b0=my-b1*mx;
+  const r=(syy===0)?NaN:sxy/Math.sqrt(sxx*syy);
+  let sse=0;for(const p of data)sse+=(p.y-(b0+b1*p.x))**2;
+  return {n,b0,b1,r,r2:Number.isFinite(r)?r*r:NaN,sse,sst:syy,mx,my};
+}
+function sseOf(data,b0,b1){let s=0;for(const p of data)s+=(p.y-(b0+b1*p.x))**2;return s;}
+
+const W=760,H=520,M={l:62,r:22,t:18,b:52};
+const X=x=>M.l+(x-XR[0])/(XR[1]-XR[0])*(W-M.l-M.r);
+const Y=y=>H-M.b-(y-YR[0])/(YR[1]-YR[0])*(H-M.t-M.b);
+// pixels per data unit (for square residual squares)
+const PXU=(W-M.l-M.r)/(XR[1]-XR[0]), PYU=(H-M.t-M.b)/(YR[1]-YR[0]);
+
+function draw(){
+  const svg=$("plot");clear(svg);
+  const fitR=fit(pts);
+  // grid and axes
+  for(let x=0;x<=12;x+=2){svg.appendChild(el("line",{x1:X(x),y1:M.t,x2:X(x),y2:H-M.b,stroke:COL.grid}));svg.appendChild(el("text",{x:X(x),y:H-M.b+20,"text-anchor":"middle","font-size":14,fill:COL.slate},String(x)));}
+  for(let y=0;y<=100;y+=20){svg.appendChild(el("line",{x1:M.l,y1:Y(y),x2:W-M.r,y2:Y(y),stroke:COL.grid}));svg.appendChild(el("text",{x:M.l-8,y:Y(y)+5,"text-anchor":"end","font-size":14,fill:COL.slate},String(y)));}
+  svg.appendChild(el("line",{x1:M.l,y1:H-M.b,x2:W-M.r,y2:H-M.b,stroke:COL.slate,"stroke-width":1.5}));
+  svg.appendChild(el("line",{x1:M.l,y1:M.t,x2:M.l,y2:H-M.b,stroke:COL.slate,"stroke-width":1.5}));
+  svg.appendChild(el("text",{x:(M.l+W-M.r)/2,y:H-8,"text-anchor":"middle","font-size":15,"font-weight":700,fill:COL.slate},"Practice problems completed (x)"));
+  svg.appendChild(el("text",{transform:"rotate(-90 18 "+((M.t+H-M.b)/2)+")",x:18,y:(M.t+H-M.b)/2,"text-anchor":"middle","font-size":15,"font-weight":700,fill:COL.slate},"Quiz score (y)"));
+  const clip=el("clipPath",{id:"plotClip"});clip.appendChild(el("rect",{x:M.l,y:M.t,width:W-M.l-M.r,height:H-M.t-M.b}));
+  const defs=el("defs");defs.appendChild(clip);svg.appendChild(defs);
+  const layer=el("g",{"clip-path":"url(#plotClip)"});svg.appendChild(layer);
+  const showSq=$("showSq").checked;
+  if(fitR){
+    // residual squares: side length = |residual| in pixels, drawn to the side of the residual segment
+    pts.forEach((p,i)=>{
+      const yh=fitR.b0+fitR.b1*p.x;
+      const y1=Y(p.y), y2=Y(yh);
+      const side=Math.abs(y1-y2);
+      if(showSq&&side>1.5){
+        const top=Math.min(y1,y2);
+        const right=X(p.x)+side+4<W-M.r;
+        const sx=right?X(p.x)+2:X(p.x)-2-side;
+        layer.appendChild(el("rect",{x:sx,y:top,width:side,height:side,fill:"#D6ECE8",stroke:COL.teal,"stroke-width":1.5,opacity:0.9}));
+      }
+      layer.appendChild(el("line",{x1:X(p.x),y1:y1,x2:X(p.x),y2:y2,stroke:p.y>=yh?COL.teal:COL.crimson,"stroke-width":2,"stroke-dasharray":p.y>=yh?"":"5 3"}));
+    });
+    const yA=fitR.b0+fitR.b1*XR[0], yB=fitR.b0+fitR.b1*XR[1];
+    layer.appendChild(el("line",{x1:X(XR[0]),y1:Y(yA),x2:X(XR[1]),y2:Y(yB),stroke:COL.teal,"stroke-width":3.5}));
+    if($("showCmp").checked){
+      const cA=cmp.intercept+cmp.slope*XR[0], cB=cmp.intercept+cmp.slope*XR[1];
+      layer.appendChild(el("line",{x1:X(XR[0]),y1:Y(cA),x2:X(XR[1]),y2:Y(cB),stroke:COL.amber,"stroke-width":3.5,"stroke-dasharray":"10 6"}));
+    }
   }
-  start(){this.paused=false;this.sync();this.pump();}
-  sync(){const b=$("pauseBtn");if(!b)return;b.textContent=this.paused?"Resume":"Pause";b.setAttribute("aria-pressed",this.paused?"true":"false");}
+  pts.forEach((p,i)=>{
+    const g=el("g",{"class":"pt","data-i":i});
+    if(p.special){const cx=X(p.x),cy=Y(p.y),r=9;g.appendChild(el("path",{d:"M"+cx+" "+(cy-r)+" L"+(cx+r)+" "+cy+" L"+cx+" "+(cy+r)+" L"+(cx-r)+" "+cy+" Z",fill:COL.crimson,stroke:"#fff","stroke-width":1.5}));}
+    else g.appendChild(el("circle",{cx:X(p.x),cy:Y(p.y),r:7,fill:COL.navy,stroke:"#fff","stroke-width":1.5}));
+    if(i===selected)g.appendChild(el("circle",{cx:X(p.x),cy:Y(p.y),r:13,fill:"none",stroke:COL.amber,"stroke-width":3.5}));
+    layer.appendChild(g);
+  });
+  if(!pts.length)svg.appendChild(el("text",{x:W/2,y:H/2,"text-anchor":"middle","font-size":17,fill:COL.slate},"Click the plot to add points."));
+  else if(!fitR)svg.appendChild(el("text",{x:W/2,y:M.t+24,"text-anchor":"middle","font-size":16,fill:COL.slate},"Add at least two points with different x values to fit a line."));
+  $("plot-desc").textContent=describe(fitR);
 }
-function wireRunner(R,onStepIdle,onReset){
-  const sp=$("speed");if(REDUCED)sp.value="instant";R.speed=sp.value;
-  sp.addEventListener("change",()=>{R.speed=sp.value;});
-  $("pauseBtn").addEventListener("click",()=>{if(R.paused){R.resume();announce("Resumed.");}else{R.pause();announce("Paused.");}});
-  $("stepBtn").addEventListener("click",()=>{if(R.queue.length){R.stepOnce();if(!R.queue.length)announce(($("live").textContent||""));}else if(onStepIdle){onStepIdle();}});
-  $("resetBtn").addEventListener("click",onReset);
-  R.sync();
+function describe(fitR){
+  if(!pts.length)return "No points yet.";
+  let s=pts.length+" points. ";
+  if(fitR)s+="Correlation r = "+f(fitR.r,3)+", R squared = "+f(fitR.r2,3)+". Least-squares line: y-hat = "+f(fitR.b0,2)+" + "+f(fitR.b1,2)+" x. SSE = "+f(fitR.sse,1)+". ";
+  if(selected>=0&&pts[selected])s+="Selected point "+(selected+1)+" at x = "+f(pts[selected].x,1)+", y = "+f(pts[selected].y,1)+".";
+  return s;
 }
-
-
-// ---------- helpers ----------
-function corr(xs,ys){const mx=mean(xs),my=mean(ys);let sxy=0,sxx=0,syy=0;for(let i=0;i<xs.length;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2;syy+=(ys[i]-my)**2;}return sxy/Math.sqrt(sxx*syy);}
-function regress(xs,ys){const mx=mean(xs),my=mean(ys);let sxy=0,sxx=0;for(let i=0;i<xs.length;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2;}const b1=sxy/sxx;return {b1,b0:my-b1*mx,r:corr(xs,ys)};}
-function announce2(msg){const l=$("live2");l.textContent="";setTimeout(()=>{l.textContent=msg;},40);}
-
-// ---------- tabs ----------
-const tabs=[$("tab1"),$("tab2")];
-function selectTab(i,focus){tabs.forEach((t,j)=>{const on=i===j;t.setAttribute("aria-selected",on?"true":"false");t.tabIndex=on?0:-1;$("panel"+(j+1)).hidden=!on;});if(focus)tabs[i].focus();}
-tabs.forEach((t,i)=>{t.addEventListener("click",()=>selectTab(i));t.addEventListener("keydown",(e)=>{let j=null;if(e.key==="ArrowRight")j=(i+1)%2;if(e.key==="ArrowLeft")j=(i+1)%2;if(e.key==="Home")j=0;if(e.key==="End")j=1;if(j!=null){e.preventDefault();selectTab(j,true);}});});
-
-// ---------- Tab 1: guessing game ----------
-const CONTEXTS=[
- {x:"Hours studied per week",y:"Quiz score (points)"},
- {x:"Daily screen time (hours)",y:"Hours of sleep"},
- {x:"Commute distance (miles)",y:"Commute time (minutes)"},
- {x:"Outdoor temperature (°F)",y:"Cups of hot coffee sold"},
- {x:"Weeks of practice",y:"Typing speed (words per minute)"}
-];
-let round=1, score=0, streak=0, best=0, submitted=false, gx=[], gy=[], ctx=CONTEXTS[0], history=[];
-function genRound(){
-  const target=-0.95+Math.random()*1.9;
-  ctx=CONTEXTS[randInt(CONTEXTS.length)];
-  for(let tries=0;tries<400;tries++){
-    const N=24+randInt(12);const xs=[],ys=[];
-    for(let i=0;i<N;i++){const x=normal(),e=normal();xs.push(x);ys.push(target*x+Math.sqrt(1-target*target)*e);}
-    // rescale to pleasant ranges
-    const sx=(Math.max(...xs)-Math.min(...xs)), sy=(Math.max(...ys)-Math.min(...ys));
-    const X=xs.map(v=>Math.round((1+(v-Math.min(...xs))/sx*9)*10)/10);
-    const Y=ys.map(v=>Math.round((10+(v-Math.min(...ys))/sy*80)*10)/10);
-    const r=corr(X,Y);
-    if(Math.abs(r-target)<0.04){gx=X;gy=Y;return;}
-    gx=X;gy=Y;
+function renderOutputs(){
+  const fitR=fit(pts);
+  $("sN").textContent=pts.length;
+  $("sR").textContent=fitR?f(fitR.r,3):"—";
+  $("sR2").textContent=fitR&&Number.isFinite(fitR.r2)?f(fitR.r2,3)+" ("+Math.round(fitR.r2*100)+"%)":"—";
+  $("sB1").textContent=fitR?f(fitR.b1,2):"—";
+  $("sB0").textContent=fitR?f(fitR.b0,2):"—";
+  $("sSSE").textContent=fitR?f(fitR.sse,1):"—";
+  $("equation").textContent=fitR?"ŷ = "+f(fitR.b0,2)+(fitR.b1<0?" − ":" + ")+f(Math.abs(fitR.b1),2)+"x":"ŷ = —";
+  // SSE comparison bars
+  const bars=$("sseBars");bars.innerHTML="";
+  if(fitR){
+    const cmpOn=$("showCmp").checked;
+    const sseC=cmpOn?sseOf(pts,cmp.intercept,cmp.slope):null;
+    const mx=Math.max(fitR.sst,fitR.sse,sseC||0,1);
+    const row=(lbl,val,cls)=>{const d=document.createElement("div");d.className="barrow";const l=document.createElement("span");l.className="lbl";l.textContent=lbl;const w=document.createElement("div");w.className="barwrap";const b=document.createElement("div");b.className="bar "+cls;b.style.width=(100*val/mx).toFixed(1)+"%";w.appendChild(b);const v=document.createElement("span");v.textContent=f(val,1);d.appendChild(l);d.appendChild(w);d.appendChild(v);return d;};
+    bars.appendChild(row("Total SS",fitR.sst,""));
+    bars.appendChild(row("LS line SSE",fitR.sse,""));
+    if(cmpOn)bars.appendChild(row("Challenge SSE",sseC,"cmp"));
+    if(cmpOn){const p=document.createElement("p");p.style.margin=".1rem 0";p.style.fontSize=".8rem";p.textContent=sseC>=fitR.sse-1e-9?"Your challenge line's SSE is "+f(sseC-fitR.sse,1)+" larger than the least-squares SSE.":"";" R² = 1 − SSE/Total SS = "+f(1-fitR.sse/fitR.sst,3)+".";p.textContent+=" R² = 1 − SSE ÷ Total SS = "+f(fitR.sst>0?1-fitR.sse/fitR.sst:NaN,3)+".";bars.appendChild(p);}
+    else{const p=document.createElement("p");p.style.margin=".1rem 0";p.style.fontSize=".8rem";p.textContent="R² = 1 − SSE ÷ Total SS = "+f(fitR.sst>0?1-fitR.sse/fitR.sst:NaN,3)+". Total SS is the variation of y around ȳ.";bars.appendChild(p);}
   }
+  // special point comparison
+  const si=pts.findIndex(p=>p.special);
+  const lev=$("levBox");
+  if(si>=0&&pts.length>3){
+    const without=fit(pts.filter((_,i)=>i!==si));
+    if(without&&fitR){
+      lev.hidden=false;
+      const rows=[["r",f(without.r,3),f(fitR.r,3)],["Slope b₁",f(without.b1,2),f(fitR.b1,2)],["Intercept b₀",f(without.b0,2),f(fitR.b0,2)],["R²",f(without.r2,3),f(fitR.r2,3)]];
+      const tb=$("levBody");tb.innerHTML="";
+      for(const r of rows){const tr=document.createElement("tr");r.forEach((c,j)=>{const cell=document.createElement(j===0?"th":"td");if(j===0)cell.setAttribute("scope","row");cell.textContent=c;tr.appendChild(cell);});tb.appendChild(tr);}
+    } else lev.hidden=true;
+  } else lev.hidden=true;
+  // data table
+  const tb=$("dataBody");tb.innerHTML="";
+  pts.forEach((p,i)=>{const tr=document.createElement("tr");const yh=fitR?fitR.b0+fitR.b1*p.x:NaN;const vals=[String(i+1)+(p.special?" ◆":""),f(p.x,1),f(p.y,1),fitR?f(yh,1):"—",fitR?f(p.y-yh,1):"—"];vals.forEach((c,j)=>{const cell=document.createElement(j===0?"th":"td");if(j===0)cell.setAttribute("scope","row");cell.textContent=c;tr.appendChild(cell);});tb.appendChild(tr);});
+  if(!pts.length)tb.innerHTML='<tr><td colspan="5">No points yet.</td></tr>';
+  // selected point controls
+  const sel=$("ptSel");const prev=sel.value;sel.innerHTML="";
+  const o0=document.createElement("option");o0.value="";o0.textContent="No point selected";sel.appendChild(o0);
+  pts.forEach((p,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent="Point "+(i+1)+(p.special?" (special ◆)":"")+": x = "+f(p.x,1)+", y = "+f(p.y,1);sel.appendChild(o);});
+  sel.value=selected>=0?String(selected):"";
+  const has=selected>=0&&!!pts[selected];
+  ["ptX","ptY","delSel","nUp","nDown","nLeft","nRight"].forEach(id=>$(id).disabled=!has);
+  if(has){$("ptX").value=f(pts[selected].x,1);$("ptY").value=f(pts[selected].y,1);}else{$("ptX").value="";$("ptY").value="";}
 }
-function patternText(){
-  const r=corr(gx,gy);const a=Math.abs(r);
-  const strength=a>=0.8?"strong":a>=0.5?"moderate":a>=0.3?"weak":"very weak or no";
-  const dir=r>=0?"positive (upward)":"negative (downward)";
-  const sorted=gx.map((x,i)=>[x,gy[i]]).sort((p,q)=>p[0]-q[0]);
-  const k=Math.max(3,Math.floor(sorted.length/4));
-  const avg=(arr)=>mean(arr.map(p=>p[1]));
-  return gx.length+" points. "+ctx.x+" (x) ranges from "+f(Math.min(...gx),1)+" to "+f(Math.max(...gx),1)+"; "+ctx.y+" (y) ranges from "+f(Math.min(...gy),1)+" to "+f(Math.max(...gy),1)+". The average y for the lowest-x quarter of points is "+f(avg(sorted.slice(0,k)),1)+", and for the highest-x quarter it is "+f(avg(sorted.slice(-k)),1)+". The pattern looks "+strength+(a>=0.3?" and "+dir:"")+".";
-}
-function drawGuess(showLine){
-  const svg=$("guessChart");clear(svg);const W=640,H=420,m={l:64,r:24,t:30,b:58};
-  const xr=[0,10.5], yr=[0,100];
-  const {X,Y}=frame(svg,W,H,m,xr,yr,{xlab:ctx.x,ylab:ctx.y,xticks:{st:1,out:[0,2,4,6,8,10]},yticks:{st:10,out:[0,20,40,60,80,100]}});
-  if(showLine){const rg=regress(gx,gy);const x1=Math.min(...gx),x2=Math.max(...gx);
-    svg.appendChild(el("line",{x1:X(x1),y1:Y(rg.b0+rg.b1*x1),x2:X(x2),y2:Y(rg.b0+rg.b1*x2),stroke:COL.teal,"stroke-width":3,"stroke-dasharray":"9 5"}));}
-  gx.forEach((x,i)=>svg.appendChild(el("circle",{cx:X(x),cy:Y(gy[i]),r:5.5,fill:COL.navy,stroke:"#fff","stroke-width":1})));
-  setDesc("guess-desc","Scatterplot of "+ctx.y+" versus "+ctx.x+" with "+gx.length+" points. "+(submitted?"Actual r = "+f(corr(gx,gy),3)+".":"Guess the correlation."));
-}
-function syncGuess(v,src){v=Math.max(-1,Math.min(1,v));if(src!=="slider")$("guessSlider").value=v;if(src!=="num")$("guessNum").value=Number(v).toFixed(2);$("guessOut").textContent=Number(v).toFixed(2);}
-function renderGame(){
-  $("gRound").textContent=round;$("gScore").textContent=score+" / "+history.length;$("gStreak").textContent=streak;$("gBest").textContent=best;
-  if(history.length){const rows=history.map(h=>{const r=[String(h.round),f(h.guess,2),f(h.actual,3),sgn(h.guess-h.actual,3),h.ok?"Yes ✓":"No ✕"];r.headerFirst=true;return r;}).reverse();fillTable($("gameBody"),rows);}
-  else $("gameBody").innerHTML='<tr><td colspan="5">No guesses yet.</td></tr>';
-  fillTable($("guessData"),gx.map((x,i)=>{const r=[String(i+1),f(x,1),f(gy[i],1)];r.headerFirst=true;return r;}));
-  $("patternSummary").textContent=patternText();
-}
-function submitGuess(){
-  if(submitted){announce("You already submitted this round. Press Next Round.");return;}
-  const g=+$("guessNum").value;
-  if(Number.isNaN(g)||g<-1||g>1){announce("Please enter a guess between −1 and 1.");return;}
-  submitted=true;const actual=corr(gx,gy);const err=g-actual;const ok=Math.abs(err)<=0.1+1e-9;
-  if(ok){score++;streak++;best=Math.max(best,streak);}else streak=0;
-  history.push({round,guess:g,actual,ok});
-  $("gActual").textContent=f(actual,3);$("gErr").textContent=sgn(err,3);
-  drawGuess(true);renderGame();
-  const a=Math.abs(actual);
-  announce("Round "+round+": your guess "+f(g,2)+", actual r = "+f(actual,3)+", error "+sgn(err,3)+". "+(ok?"Within 0.10 ✓. Streak "+streak+".":"Not within 0.10 ✕. Streak reset.")+" The relationship is "+(a>=0.8?"strong":a>=0.5?"moderate":a>=0.3?"weak":"very weak")+" and "+(actual>=0?"positive":"negative")+". Press Next Round.");
-}
-function nextRound(){
-  if(!submitted){announce("Submit your guess before moving to the next round.");return;}
-  round++;submitted=false;genRound();$("gActual").textContent="?";$("gErr").textContent="—";syncGuess(0);drawGuess(false);renderGame();
-  announce("Round "+round+". Look at the scatterplot and guess r.");
-}
-function resetGame(){round=1;score=0;streak=0;best=0;submitted=false;history=[];genRound();$("gActual").textContent="?";$("gErr").textContent="—";syncGuess(0);drawGuess(false);renderGame();announce("Game reset. Round 1. Look at the scatterplot and guess r.");}
-$("guessSlider").addEventListener("input",()=>syncGuess(+$("guessSlider").value,"slider"));
-$("guessNum").addEventListener("input",()=>{const v=+$("guessNum").value;if(!Number.isNaN(v))$("guessSlider").value=Math.max(-1,Math.min(1,v));$("guessOut").textContent=Number.isNaN(v)?"—":v.toFixed(2);});
-$("guessNum").addEventListener("change",()=>syncGuess(+$("guessNum").value||0,"num"));
-$("guessNum").addEventListener("keydown",(e)=>{if(e.key==="Enter"){e.preventDefault();submitGuess();}});
-$("submitGuess").addEventListener("click",submitGuess);
-$("nextRound").addEventListener("click",nextRound);
-$("resetGame").addEventListener("click",resetGame);
+function render(){draw();renderOutputs();}
 
-// ---------- Tab 2: outlier ----------
-const BASE_X=[1.0,1.4,1.8,2.1,2.5,2.9,3.2,3.6,4.0,4.3,4.7,5.1,5.4,5.8,6.2,6.5,6.9,7.3,7.6,8.0];
-const BASE_Y=[2.1,3.4,2.6,3.9,3.1,4.6,3.8,5.2,4.4,5.7,5.0,6.3,5.5,6.8,6.1,7.4,6.6,7.9,7.1,8.3];
-const START={x:5.0,y:5.0};
-let ox=START.x, oy=START.y;
-const OM={l:64,r:24,t:30,b:58}, OW=680, OH=460;
-const oX=(x)=>OM.l+x/10*(OW-OM.l-OM.r);
-const oY=(y)=>OH-OM.b-y/10*(OH-OM.t-OM.b);
-const invX=(px)=>(px-OM.l)/(OW-OM.l-OM.r)*10;
-const invY=(py)=>(OH-OM.b-py)/(OH-OM.t-OM.b)*10;
-function drawOut(){
-  const svg=$("outChart");clear(svg);
-  frame(svg,OW,OH,OM,[0,10],[0,10],{xlab:"x",ylab:"y",xticks:{st:1,out:[0,1,2,3,4,5,6,7,8,9,10]},yticks:{st:1,out:[0,1,2,3,4,5,6,7,8,9,10]}});
-  const base=regress(BASE_X,BASE_Y);
-  const xs=BASE_X.concat([ox]), ys=BASE_Y.concat([oy]);
-  const all=regress(xs,ys);
-  if($("showBase").checked){
-    svg.appendChild(el("line",{x1:oX(0),y1:oY(base.b0),x2:oX(10),y2:oY(base.b0+base.b1*10),stroke:COL.teal,"stroke-width":3,"stroke-dasharray":"9 5"}));
-    svg.appendChild(el("text",{x:oX(9.8),y:oY(base.b0+base.b1*9.8)-8,"text-anchor":"end","font-size":12,"font-weight":700,fill:COL.teal},"without outlier"));
+function loadPreset(key,quiet){
+  preset=key;pts=PRESETS[key].pts().map(p=>({x:p.x,y:p.y,special:!!p.special}));selected=-1;
+  ["pLinear","pOutlier","pLevInf","pLevNot","pCurve0","pCurveHi"].forEach((id,i)=>$(id).setAttribute("aria-pressed",["linear","outlier","levInf","levNot","curve0","curveHi"][i]===key?"true":"false"));
+  $("prompt").textContent=PRESETS[key].prompt;
+  render();
+  if(!quiet){const fr=fit(pts);announce(PRESETS[key].label+" loaded with "+pts.length+" points. r = "+f(fr?fr.r:NaN,3)+", R² = "+f(fr?fr.r2:NaN,3)+"."+(pts.some(p=>p.special)?" The special point is the crimson diamond.":""));}
+}
+function setMode(m){mode=m;[["mAdd","add"],["mSelect","select"],["mDelete","delete"]].forEach(([id,v])=>$(id).setAttribute("aria-pressed",v===m?"true":"false"));announce({add:"Click the plot to add a point.",select:"Click a point to select it. Drag to move it.",delete:"Click a point to delete it."}[m]);}
+
+// pointer interaction
+const svg=$("plot");
+let drag=null;
+function toData(evt){
+  const pt=svg.createSVGPoint();pt.x=evt.clientX;pt.y=evt.clientY;
+  const m=svg.getScreenCTM();if(!m)return null;
+  const q=pt.matrixTransform(m.inverse());
+  return {x:XR[0]+(q.x-M.l)/(W-M.l-M.r)*(XR[1]-XR[0]), y:YR[0]+(H-M.b-q.y)/(H-M.t-M.b)*(YR[1]-YR[0]), sx:q.x, sy:q.y};
+}
+function nearest(q){
+  let best=-1,bd=18;
+  pts.forEach((p,i)=>{const d=Math.hypot(X(p.x)-q.sx,Y(p.y)-q.sy);if(d<bd){bd=d;best=i;}});
+  return best;
+}
+svg.addEventListener("pointerdown",evt=>{
+  const q=toData(evt);if(!q)return;
+  const i=nearest(q);
+  if(i>=0){
+    if(mode==="delete"){const p=pts[i];pts.splice(i,1);if(selected===i)selected=-1;else if(selected>i)selected--;render();announce("Deleted point at x = "+f(p.x,1)+", y = "+f(p.y,1)+". "+pts.length+" points remain.");return;}
+    selected=i;drag={i,moved:false};svg.setPointerCapture(evt.pointerId);render();return;
   }
-  svg.appendChild(el("line",{x1:oX(0),y1:oY(all.b0),x2:oX(10),y2:oY(all.b0+all.b1*10),stroke:COL.navy,"stroke-width":3.5}));
-  BASE_X.forEach((x,i)=>svg.appendChild(el("circle",{cx:oX(x),cy:oY(BASE_Y[i]),r:6,fill:COL.navy,stroke:"#fff","stroke-width":1.2})));
-  // The outlier marker is pointer-draggable only. It is deliberately NOT focusable and has no interactive role,
-  // because a focusable control nested inside this role="img" SVG fails axe nested-interactive.
-  // Keyboard movement lives on the sibling #outKey control outside the SVG.
-  const g=el("g",{"class":"outlier","aria-hidden":"true"});
-  const cx=oX(ox), cy=oY(oy), s=11;
-  g.appendChild(el("path",{d:"M"+cx+" "+(cy-s)+" L"+(cx+s)+" "+cy+" L"+cx+" "+(cy+s)+" L"+(cx-s)+" "+cy+" Z",fill:COL.amber,stroke:"#263238","stroke-width":2.5}));
-  g.appendChild(el("circle",{cx,cy,r:22,fill:"transparent"}));
-  g.appendChild(el("text",{x:cx+15,y:cy-12,"font-size":13,"font-weight":700,fill:COL.amber},"Outlier ◆"));
-  svg.appendChild(g);
-  g.addEventListener("pointerdown",onOutDown);
-  // stats
-  $("oR").textContent=f(all.r,3);$("oR2").textContent=f(all.r*all.r,3);$("oB1").textContent=f(all.b1,3);$("oB0").textContent=f(all.b0,3);
-  $("oEq").textContent="ŷ = "+f(all.b0,3)+(all.b1<0?" − "+f(-all.b1,3):" + "+f(all.b1,3))+"x";
-  const rows=[
-    ["Correlation r",f(base.r,3),f(all.r,3)],
-    ["r²",f(base.r*base.r,3),f(all.r*all.r,3)],
-    ["Slope b₁",f(base.b1,3),f(all.b1,3)],
-    ["Intercept b₀",f(base.b0,3),f(all.b0,3)],
-    ["Outlier position","—","x = "+f(ox,1)+", y = "+f(oy,1)]
-  ].map(r=>{r.headerFirst=true;return r;});
-  fillTable($("cmpOut"),rows);
-  $("oxSlider").value=ox;$("oySlider").value=oy;$("oxOut").textContent=f(ox,1);$("oyOut").textContent=f(oy,1);
-  $("outKeyPos").textContent="x = "+f(ox,1)+", y = "+f(oy,1);
-  setDesc("out-desc","20 base points plus an outlier at x = "+f(ox,1)+", y = "+f(oy,1)+". With the outlier, r = "+f(all.r,3)+", slope = "+f(all.b1,3)+". Without it, r = "+f(base.r,3)+".");
-  return all;
-}
-function setOut(x,y,refocus,msg){
-  ox=Math.round(Math.max(0,Math.min(10,x))*10)/10;oy=Math.round(Math.max(0,Math.min(10,y))*10)/10;
-  const all=drawOut();
-  if(refocus){const k=$("outKey");if(k)k.focus();}
-  if(msg)announce2("Outlier at x = "+f(ox,1)+", y = "+f(oy,1)+". r = "+f(all.r,3)+", r² = "+f(all.r*all.r,3)+", slope b₁ = "+f(all.b1,3)+", intercept b₀ = "+f(all.b0,3)+".");
-}
-function onOutKey(e){
-  const step=e.shiftKey?0.5:0.1;let dx=0,dy=0;
-  if(e.key==="ArrowLeft")dx=-step;else if(e.key==="ArrowRight")dx=step;else if(e.key==="ArrowUp")dy=step;else if(e.key==="ArrowDown")dy=-step;else return;
-  e.preventDefault();setOut(ox+dx,oy+dy,true,true);
-}
-let dragging=false;
-function svgPoint(e){const svg=$("outChart");const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());return p;}
-function onOutDown(e){dragging=true;e.preventDefault();const k=$("outKey");if(k)k.focus({preventScroll:true});try{e.target.setPointerCapture(e.pointerId);}catch(_){}
-  const mv=(ev)=>{if(!dragging)return;const p=svgPoint(ev);setOut(invX(p.x),invY(p.y),false,false);};
-  const up=()=>{dragging=false;window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);setOut(ox,oy,true,true);};
-  window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);
-}
-$("outKey").addEventListener("keydown",onOutKey);
-$("oxSlider").addEventListener("input",()=>setOut(+$("oxSlider").value,oy,false,false));
-$("oxSlider").addEventListener("change",()=>setOut(ox,oy,false,true));
-$("oySlider").addEventListener("input",()=>setOut(ox,+$("oySlider").value,false,false));
-$("oySlider").addEventListener("change",()=>setOut(ox,oy,false,true));
-$("showBase").addEventListener("change",()=>drawOut());
-$("resetOut").addEventListener("click",()=>setOut(START.x,START.y,false,true));
+  if(mode==="add"){
+    if(q.sx<M.l||q.sx>W-M.r||q.sy<M.t||q.sy>H-M.b)return;
+    if(pts.length>=40){announce("The plot holds at most 40 points.");return;}
+    const p={x:Math.round(clamp(q.x,0,12)*10)/10,y:Math.round(clamp(q.y,0,100)*2)/2,special:false};
+    pts.push(p);selected=pts.length-1;render();
+    const fr=fit(pts);announce("Added point "+pts.length+" at x = "+f(p.x,1)+", y = "+f(p.y,1)+"."+(fr?" r = "+f(fr.r,3)+", R² = "+f(fr.r2,3)+", SSE = "+f(fr.sse,1)+".":""));
+  } else {selected=-1;render();}
+});
+svg.addEventListener("pointermove",evt=>{
+  if(!drag)return;
+  const q=toData(evt);if(!q)return;
+  const p=pts[drag.i];if(!p)return;
+  p.x=Math.round(clamp(q.x,0,12)*10)/10;p.y=Math.round(clamp(q.y,0,100)*2)/2;drag.moved=true;
+  render();
+});
+function endDrag(){if(drag&&drag.moved){const p=pts[drag.i];const fr=fit(pts);if(p)announce("Moved point "+(drag.i+1)+" to x = "+f(p.x,1)+", y = "+f(p.y,1)+"."+(fr?" r = "+f(fr.r,3)+", slope = "+f(fr.b1,2)+", SSE = "+f(fr.sse,1)+".":""));}drag=null;}
+svg.addEventListener("pointerup",endDrag);
+svg.addEventListener("pointercancel",endDrag);
 
-// shared controls
-const R=new Runner({slow:500,medium:200,fast:50});
-wireRunner(R,()=>{
-  if($("panel1").hidden){setOut(ox+0.5,oy,false,true);}
-  else { if(submitted) nextRound(); else announce("Submit your guess first, then Step moves to the next round."); }
-},()=>{ if($("panel1").hidden){setOut(START.x,START.y,false,true);} else resetGame(); });
-$("pauseBtn").addEventListener("click",()=>{});
-
-genRound();syncGuess(0);drawGuess(false);renderGame();drawOut();
-
+function moveSelected(dx,dy){
+  if(selected<0||!pts[selected]){announce("Select a point first.");return;}
+  const p=pts[selected];
+  p.x=Math.round(clamp(p.x+dx,0,12)*10)/10;p.y=Math.round(clamp(p.y+dy,0,100)*2)/2;
+  render();
+  const fr=fit(pts);
+  announce("Point "+(selected+1)+" moved to x = "+f(p.x,1)+", y = "+f(p.y,1)+"."+(fr?" r = "+f(fr.r,3)+", R² = "+f(fr.r2,3)+", slope = "+f(fr.b1,2)+", SSE = "+f(fr.sse,1)+".":""));
+}
+function arrowMove(evt){
+  const k=evt.key;if(!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(k))return false;
+  if(selected<0)return false;
+  evt.preventDefault();
+  const step=evt.shiftKey?5:1;
+  if(k==="ArrowUp")moveSelected(0,0.5*step);
+  if(k==="ArrowDown")moveSelected(0,-0.5*step);
+  if(k==="ArrowLeft")moveSelected(-0.1*step,0);
+  if(k==="ArrowRight")moveSelected(0.1*step,0);
+  return true;
+}
+svg.addEventListener("keydown",evt=>{arrowMove(evt);});
+[["nUp",0,0.5],["nDown",0,-0.5],["nLeft",-0.1,0],["nRight",0.1,0]].forEach(([id,dx,dy])=>{
+  $(id).addEventListener("click",()=>moveSelected(dx,dy));
+  $(id).addEventListener("keydown",evt=>{arrowMove(evt);});
+});
+$("ptSel").addEventListener("change",()=>{selected=$("ptSel").value===""?-1:+$("ptSel").value;render();if(selected>=0)announce("Selected point "+(selected+1)+" at x = "+f(pts[selected].x,1)+", y = "+f(pts[selected].y,1)+". Use the arrow keys or nudge buttons to move it.");});
+function typedCoord(){
+  if(selected<0||!pts[selected])return;
+  const x=parseFloat($("ptX").value), y=parseFloat($("ptY").value);
+  if(Number.isFinite(x))pts[selected].x=Math.round(clamp(x,0,12)*10)/10;
+  if(Number.isFinite(y))pts[selected].y=Math.round(clamp(y,0,100)*2)/2;
+  render();const fr=fit(pts);
+  announce("Point "+(selected+1)+" set to x = "+f(pts[selected].x,1)+", y = "+f(pts[selected].y,1)+"."+(fr?" r = "+f(fr.r,3)+", slope = "+f(fr.b1,2)+".":""));
+}
+$("ptX").addEventListener("change",typedCoord);
+$("ptY").addEventListener("change",typedCoord);
+$("delSel").addEventListener("click",()=>{if(selected<0)return;const i=selected;pts.splice(i,1);selected=-1;render();announce("Deleted point "+(i+1)+". "+pts.length+" points remain.");$("ptSel").focus();});
+$("showSq").addEventListener("change",()=>{draw();announce($("showSq").checked?"Residual squares shown.":"Residual squares hidden.");});
+$("showCmp").addEventListener("change",()=>{
+  const on=$("showCmp").checked;$("cmpFields").hidden=!on;
+  if(on){const fr=fit(pts);if(fr){cmp.slope=Math.round(fr.b1*10)/10;cmp.intercept=Math.round((fr.b0+10)*2)/2;$("cmpSlope").value=cmp.slope;$("cmpInt").value=cmp.intercept;$("cmpSlopeV").textContent=f(cmp.slope,1);$("cmpIntV").textContent=f(cmp.intercept,1);}}
+  render();announce(on?"Challenge line shown, starting near the least-squares line but shifted up. Change its slope and intercept and watch its SSE.":"Challenge line hidden.");
+});
+$("cmpSlope").addEventListener("input",()=>{cmp.slope=+$("cmpSlope").value;$("cmpSlopeV").textContent=f(cmp.slope,1);render();});
+$("cmpInt").addEventListener("input",()=>{cmp.intercept=+$("cmpInt").value;$("cmpIntV").textContent=f(cmp.intercept,1);render();});
+$("cmpSlope").addEventListener("change",()=>{const fr=fit(pts);if(fr)announce("Challenge line slope "+f(cmp.slope,1)+". Challenge SSE = "+f(sseOf(pts,cmp.intercept,cmp.slope),1)+"; least-squares SSE = "+f(fr.sse,1)+".");});
+$("cmpInt").addEventListener("change",()=>{const fr=fit(pts);if(fr)announce("Challenge line intercept "+f(cmp.intercept,1)+". Challenge SSE = "+f(sseOf(pts,cmp.intercept,cmp.slope),1)+"; least-squares SSE = "+f(fr.sse,1)+".");});
+[["pLinear","linear"],["pOutlier","outlier"],["pLevInf","levInf"],["pLevNot","levNot"],["pCurve0","curve0"],["pCurveHi","curveHi"]].forEach(([id,k])=>$(id).addEventListener("click",()=>loadPreset(k)));
+[["mAdd","add"],["mSelect","select"],["mDelete","delete"]].forEach(([id,m])=>$(id).addEventListener("click",()=>setMode(m)));
+$("restoreBtn").addEventListener("click",()=>loadPreset(preset));
+$("clearBtn").addEventListener("click",()=>{pts=[];selected=-1;$("prompt").textContent="The plot is empty. Click to add points, and watch the least-squares line, residual squares, r, and R² appear once there are at least two points with different x values.";render();announce("All points cleared. Click the plot to add points.");});
+loadPreset("linear",true);$("live").textContent="Linear trend loaded. Click the plot to add a point, or drag a point to move it.";
 </script>
 </body>
 </html>
